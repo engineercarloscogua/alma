@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ALMA: seguimiento a la gestión de Talento Humano">
+    <title>{% block title %}ALMA{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/alma.css' %}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{% url 'core:home' %}" aria-label="Inicio de ALMA">
+        <span class="brand__mark" aria-hidden="true">A</span>
+        <span>
+          <strong>ALMA</strong>
+          <small>Gestión de Talento Humano</small>
+        </span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="{% url 'admin:index' %}">Administración</a>
+      </nav>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <span>ALMA · Plataforma institucional de seguimiento</span>
+      <a href="{% url 'core:health' %}">Estado del servicio</a>
+    </footer>
+  </body>
+</html>

@@ -209,6 +209,63 @@ tempCodeRunnerFile.py
 # PyPI configuration file
 .pypirc
 
+# ALMA: secretos y configuración privada
+.env.*
+!.env.example
+.secrets/
+secrets/
+**/secrets.py
+credentials*.json
+*_credentials.json
+service-account*.json
+*.secrets.json
+*.secrets.yml
+*.secrets.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ALMA: bases, evidencias y datos reales
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-journal
+*.dump
+*.sql.gz
+media/
+uploads/
+evidence/
+evidencias/
+private_data/
+data/private/
+data/raw/
+imports/
+exports/
+backups/
+
+# ALMA: documentación institucional privada
+docs/CONTEXTO_DESARROLLO.md
+docs/Propuesta_Arquitectura_ALMA_Gestion_Talento_Humano.docx
+docs/private/
+docs/internal/
+
+# ALMA: archivos locales y de ejecución
+staticfiles/
+test-results/
+*.log
+*.bak
+*.tmp
+.runserver.*
+.DS_Store
+Thumbs.db
+
+# Editores locales
+.idea/
+.vscode/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/

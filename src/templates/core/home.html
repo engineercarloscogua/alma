@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}ALMA · Gestión de Talento Humano{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Catálogos y responsabilidades · Fase 2 completada</p>
+      <h1>La gestión de Talento Humano, trazable en un solo lugar.</h1>
+      <p class="hero__text">
+        ALMA organizará responsabilidades, avances, evidencias, aprobaciones e
+        indicadores para presentar resultados verificables año tras año.
+      </p>
+      <div class="hero__actions">
+        <a class="button button--primary" href="{% url 'admin:index' %}">
+          Abrir administración
+        </a>
+        <a class="button button--quiet" href="{% url 'core:health' %}">
+          Verificar servicio
+        </a>
+      </div>
+    </div>
+    <aside class="status-card" aria-label="Estado de la plataforma">
+      <span class="status-card__dot"></span>
+      <div>
+        <small>Estado actual</small>
+        <strong>Núcleo y matriz operativos</strong>
+        <p>Python 3.12 · Django 5.2 LTS</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="modules" aria-labelledby="modules-title">
+    <div class="section-heading">
+      <p class="eyebrow">Próximas capacidades</p>
+      <h2 id="modules-title">Construcción modular</h2>
+    </div>
+    <div class="module-grid">
+      <article>
+        <span>01</span>
+        <h3>Responsabilidades</h3>
+        <p>Asignación RACI, vigencias y relación con políticas y requisitos.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>Seguimiento</h3>
+        <p>Avances, observaciones, evidencias y flujo de aprobación.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>Indicadores</h3>
+        <p>Fórmulas, metas, resultados e histórico de gestión.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>Auditoría e IA</h3>
+        <p>Consultas trazables sobre fuentes autorizadas y respuestas con citas.</p>
+      </article>
+    </div>
+  </section>
+{% endblock %}
