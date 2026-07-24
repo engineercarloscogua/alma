@@ -18,5 +18,5 @@ def test_health_endpoint_reports_version(client):
     assert response.json() == {
         "status": "ok",
         "service": "alma",
-        "version": "0.2.0",
+        "version": "0.3.0",
     }

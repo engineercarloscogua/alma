@@ -235,16 +235,16 @@ service-account*.json
 *.db-journal
 *.dump
 *.sql.gz
-media/
-uploads/
-evidence/
-evidencias/
-private_data/
-data/private/
-data/raw/
-imports/
-exports/
-backups/
+/media/
+/uploads/
+/evidence/
+/evidencias/
+/private_data/
+/data/private/
+/data/raw/
+/imports/
+/exports/
+/backups/
 
 # ALMA: documentación institucional privada
 docs/CONTEXTO_DESARROLLO.md

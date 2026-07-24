@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action_label }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="form-shell">
+    <div>
+      <p class="eyebrow">Decisión trazable</p>
+      <h1>{{ action_label }}</h1>
+      <p>{{ execution.activity.code }} · {{ execution.activity.description }}</p>
+    </div>
+    <form method="post" class="stack-form panel-card">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if action == "RETURNED" or action == "REJECTED" %}
+        <p class="form-help">El comentario es obligatorio para explicar el ajuste requerido.</p>
+      {% endif %}
+      <div class="button-row">
+        <button class="button button--primary" type="submit">Confirmar decisión</button>
+        <a class="button button--quiet" href="{% url 'planning:execution_detail' execution.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

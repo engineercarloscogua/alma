@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Ingresar · ALMA{% endblock %}
+
+{% block content %}
+  <section class="auth-shell">
+    <div class="auth-card">
+      <p class="eyebrow">Acceso institucional</p>
+      <h1>Ingrese a ALMA</h1>
+      <p>Use su cuenta asignada para consultar responsabilidades, reportar avances o revisar resultados.</p>
+      <form method="post" class="stack-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button--primary" type="submit">Ingresar</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}
