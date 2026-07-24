@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ execution.activity.code }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading">
+    <div>
+      <a class="back-link" href="{% url 'planning:dashboard' %}">← Volver al panel</a>
+      <p class="eyebrow">{{ execution.period.cycle.year }} · {{ execution.period.name }}</p>
+      <h1>{{ execution.activity.description }}</h1>
+      <p>{{ execution.activity.code }} · Responsable: {{ execution.responsible_actor.name }}</p>
+    </div>
+    <div class="detail-status">
+      <span class="badge badge--{{ execution.status|lower }}">{{ execution.get_status_display }}</span>
+      <strong>{{ execution.progress_percentage }}%</strong>
+      <small>avance vigente</small>
+    </div>
+  </section>
+
+  {% if can_edit %}
+    <div class="action-bar">
+      <a class="button button--primary" href="{% url 'planning:progress_create' execution.pk %}">Registrar avance</a>
+      <a class="button button--quiet" href="{% url 'evidence:create' execution.pk %}">Agregar evidencia</a>
+      <a class="button button--quiet" href="{% url 'approvals:execution_action' execution.pk 'submitted' %}">Enviar a revisión</a>
+    </div>
+  {% elif can_decide and execution.status == "SUBMITTED" %}
+    <div class="action-bar">
+      <a class="button button--primary" href="{% url 'approvals:execution_action' execution.pk 'approved' %}">Aprobar</a>
+      <a class="button button--quiet" href="{% url 'approvals:execution_action' execution.pk 'returned' %}">Devolver</a>
+      <a class="button button--danger" href="{% url 'approvals:execution_action' execution.pk 'rejected' %}">Rechazar</a>
+    </div>
+  {% elif can_decide and execution.status == "APPROVED" %}
+    <div class="action-bar">
+      <a class="button button--primary" href="{% url 'approvals:execution_action' execution.pk 'closed' %}">Cerrar seguimiento</a>
+    </div>
+  {% endif %}
+
+  <div class="detail-grid">
+    <section class="panel-card">
+      <header class="section-title">
+        <div><p class="eyebrow">Versionado</p><h2>Avances reportados</h2></div>
+      </header>
+      <div class="timeline">
+        {% for report in reports %}
+          <article>
+            <span class="timeline__mark">{{ report.version }}</span>
+            <div>
+              <header><strong>{{ report.progress_percentage }}%</strong><small>{{ report.created_at|date:"d/m/Y H:i" }}</small></header>
+              <p>{{ report.summary }}</p>
+              {% if report.risks %}<p><b>Riesgos:</b> {{ report.risks }}</p>{% endif %}
+              {% if report.next_steps %}<p><b>Próximos pasos:</b> {{ report.next_steps }}</p>{% endif %}
+              <small>Por {{ report.reported_by.get_full_name|default:report.reported_by.username }}</small>
+            </div>
+          </article>
+        {% empty %}
+          <p class="empty">Todavía no se han reportado avances.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel-card">
+        <header class="section-title">
+          <div><p class="eyebrow">Soportes</p><h2>Evidencias</h2></div>
+        </header>
+        <div class="evidence-list">
+          {% for item in evidence_items %}
+            <article>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.description }}</small>
+              {% for version in item.versions.all %}
+                <div class="evidence-version">
+                  <span>v{{ version.version }} · {{ version.created_at|date:"d/m/Y" }}</span>
+                  {% if version.file %}
+                    <a href="{% url 'evidence:download' version.pk %}">Descargar</a>
+                  {% else %}
+                    <a href="{{ version.external_url }}" target="_blank" rel="noopener noreferrer">Abrir enlace</a>
+                  {% endif %}
+                </div>
+              {% endfor %}
+              {% if can_edit %}<a class="text-link" href="{% url 'evidence:version_create' item.pk %}">Nueva versión</a>{% endif %}
+            </article>
+          {% empty %}
+            <p class="empty">No hay evidencias registradas.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <header class="section-title">
+          <div><p class="eyebrow">Auditoría</p><h2>Trazabilidad</h2></div>
+        </header>
+        <ol class="audit-list">
+          {% for event in events %}
+            <li>
+              <strong>{{ event.get_action_display }}</strong>
+              <small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.acted_by.get_full_name|default:event.acted_by.username }}</small>
+              {% if event.comment %}<p>{{ event.comment }}</p>{% endif %}
+            </li>
+          {% empty %}
+            <li class="empty">Sin movimientos registrados.</li>
+          {% endfor %}
+        </ol>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

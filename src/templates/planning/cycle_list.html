@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Planeación · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Parametrización</p>
+      <h1>Ciclos y periodos</h1>
+      <p>Defina cuándo se reporta y genere seguimientos desde la matriz RACI vigente.</p>
+    </div>
+    <div class="button-row">
+      <a class="button button--quiet" href="{% url 'planning:period_create' %}">Nuevo periodo</a>
+      <a class="button button--primary" href="{% url 'planning:cycle_create' %}">Nuevo ciclo</a>
+    </div>
+  </section>
+
+  <div class="card-list">
+    {% for cycle in cycles %}
+      <article class="panel-card">
+        <header>
+          <div>
+            <span class="badge">{{ cycle.get_status_display }}</span>
+            <h2>{{ cycle.name }}</h2>
+            <p>{{ cycle.start_date|date:"d/m/Y" }} — {{ cycle.end_date|date:"d/m/Y" }}</p>
+          </div>
+          <strong class="year">{{ cycle.year }}</strong>
+        </header>
+        <div class="period-list">
+          {% for period in cycle.periods.all %}
+            <div class="period-row">
+              <div>
+                <strong>{{ period.name }}</strong>
+                <small>{{ period.get_period_type_display }} · vence {{ period.due_date|date:"d/m/Y" }}</small>
+              </div>
+              <div>
+                <span>{{ period.executions.count }} seguimientos</span>
+                {% if period.status == "OPEN" %}
+                  <form method="post" action="{% url 'planning:period_schedule' period.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="button button--quiet" type="submit">Programar desde RACI</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <p class="empty">Este ciclo aún no tiene periodos.</p>
+          {% endfor %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <h2>Empiece por el ciclo anual</h2>
+        <p>Luego podrá crear periodos y programar las responsabilidades de la matriz.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

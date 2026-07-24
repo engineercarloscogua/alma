@@ -5,10 +5,10 @@ Talento Humano y su División de Seguridad y Salud en el Trabajo.
 
 ## Estado
 
-Las fases 1 y 2 están completadas. La versión actual incluye la fundación
-técnica, actores, vigencias, fuentes, requisitos, actividades, asignaciones RACI,
-administración, importación segura y pruebas automatizadas. La siguiente fase
-incorporará seguimiento, evidencias y aprobaciones.
+Las fases 1, 2 y 3 están completadas. La versión actual incluye la fundación
+técnica, matriz RACI, planeación por periodos, seguimiento versionado, evidencias
+protegidas y decisiones de jefatura con trazabilidad. La siguiente fase
+incorporará las fichas y cálculos de indicadores.
 
 El alcance público y el avance por fases se mantienen en
 [`docs/CONTEXTO_PUBLICO.md`](docs/CONTEXTO_PUBLICO.md). El contexto
@@ -35,6 +35,16 @@ Copy-Item .env.example .env
 
 La aplicación quedará disponible en `http://127.0.0.1:8000/` y la comprobación
 de salud en `http://127.0.0.1:8000/health/`.
+
+Después de crear un superusuario, la interfaz funcional está disponible en:
+
+- `/cuenta/login/`: acceso;
+- `/panel/`: seguimientos propios o vista consolidada de jefatura;
+- `/planeacion/`: ciclos, periodos y programación desde la matriz RACI;
+- `/admin/`: parametrización técnica.
+
+Los archivos cargados no se publican como contenido estático. Su descarga exige
+autenticación y acceso al seguimiento correspondiente.
 
 ## Importación de la matriz maestra
 
