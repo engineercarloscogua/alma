@@ -5,10 +5,10 @@ Talento Humano y su División de Seguridad y Salud en el Trabajo.
 
 ## Estado
 
-Las fases 1, 2 y 3 están completadas. La versión actual incluye la fundación
+Las fases 1 a 4 están completadas. La versión actual incluye la fundación
 técnica, matriz RACI, planeación por periodos, seguimiento versionado, evidencias
-protegidas y decisiones de jefatura con trazabilidad. La siguiente fase
-incorporará las fichas y cálculos de indicadores.
+protegidas, decisiones de jefatura y medición reproducible mediante indicadores.
+La siguiente fase incorporará tableros ampliados e informes exportables.
 
 El alcance público y el avance por fases se mantienen en
 [`docs/CONTEXTO_PUBLICO.md`](docs/CONTEXTO_PUBLICO.md). El contexto
@@ -41,6 +41,7 @@ Después de crear un superusuario, la interfaz funcional está disponible en:
 - `/cuenta/login/`: acceso;
 - `/panel/`: seguimientos propios o vista consolidada de jefatura;
 - `/planeacion/`: ciclos, periodos y programación desde la matriz RACI;
+- `/indicadores/`: fichas, mediciones, semáforos y resultado general;
 - `/admin/`: parametrización técnica.
 
 Los archivos cargados no se publican como contenido estático. Su descarga exige
@@ -69,6 +70,26 @@ Después de revisar el reporte, la confirmación explícita es:
 La importación es idempotente para actividades, fuentes, responsables y
 asignaciones. Cada ejecución confirmada conserva su propio registro de
 auditoría e incidencias.
+
+## Importación de indicadores
+
+El catálogo de indicadores también se valida en simulación por defecto:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py import_indicator_catalog `
+  "..\outputs\matriz_responsabilidad_contractual_2026\Matriz_Responsabilidades_TH_Contratistas_R_Final_2026.xlsx" `
+  --year 2026
+```
+
+`--commit` crea definiciones en borrador; nunca las activa automáticamente. La
+activación exige responsable vinculado y revisión de las metas provisionales.
+Una fórmula vigente es inmutable: cualquier cambio crea una nueva versión.
+
+Para una base preparada exclusivamente con identidades y ciclos sintéticos:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py seed_indicator_demo
+```
 
 ## Comprobaciones
 

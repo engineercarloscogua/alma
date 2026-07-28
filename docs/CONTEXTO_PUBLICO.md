@@ -1,7 +1,7 @@
 # Contexto público de ALMA
 
-**Versión:** 0.3.0
-**Estado:** fases de fundación, responsabilidades y seguimiento completadas.
+**Versión:** 0.4.0
+**Estado:** fases de fundación, responsabilidades, seguimiento e indicadores completadas.
 
 ## Propósito
 
@@ -29,13 +29,14 @@ preparación de informes periódicos.
 - `planning`: ciclos, periodos, ejecuciones y avances versionados.
 - `evidence`: archivos o enlaces con versiones, metadatos y huella SHA-256.
 - `approvals`: envío, aprobación, devolución, rechazo, cierre e historial.
+- `indicators`: fichas versionadas, mediciones, aprobación, semáforos,
+  cobertura y resultados por dimensión/general.
 
 ## Próximas fases
 
-1. Indicadores, fórmulas, metas y resultados históricos.
-2. Tableros e informes periódicos.
-3. Asistente de consulta con permisos y referencias a fuentes autorizadas.
-4. Demo con datos completamente sintéticos.
+1. Tableros ampliados e informes periódicos exportables.
+2. Asistente de consulta con permisos y referencias a fuentes autorizadas.
+3. Demo desplegada con datos completamente sintéticos y endurecimiento.
 
 ## Protección de información
 
@@ -54,7 +55,8 @@ privados y autorizados.
 
 ## Estado de calidad
 
-El proyecto cuenta con migraciones reproducibles, 14 pruebas automatizadas,
-84 % de cobertura, análisis estático y comprobaciones de configuración para
+El proyecto cuenta con migraciones reproducibles, 25 pruebas automatizadas,
+82 % de cobertura, análisis estático y comprobaciones de configuración para
 desarrollo y producción. Las evidencias no se exponen mediante una ruta pública
-de medios y las decisiones funcionales se validan en el servidor.
+de medios, las decisiones funcionales se validan en el servidor y las fórmulas
+vigentes no pueden modificarse sin crear una nueva versión.

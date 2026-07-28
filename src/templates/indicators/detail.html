@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ version.indicator.code }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading indicator-heading">
+    <div>
+      <a class="back-link" href="{% url 'indicators:dashboard' %}">← Volver a indicadores</a>
+      <p class="eyebrow">{{ version.indicator.dimension.name }} · {{ version.effective_year }}</p>
+      <h1>{{ version.indicator.name }}</h1>
+      <p>{{ version.indicator.code }} · {{ version.indicator.get_level_display }} · versión {{ version.version }}</p>
+    </div>
+    <div class="detail-status">
+      <span class="badge">{{ version.get_status_display }}</span>
+      <strong>{{ version.target|default:"—" }}</strong>
+      <small>meta vigente {% if version.unit == "%" %}(proporción){% else %}{{ version.unit }}{% endif %}</small>
+    </div>
+  </section>
+
+  {% if can_enter %}
+    <div class="action-bar">
+      <a class="button button--primary" href="{% url 'indicators:measurement_create' version.pk %}">Registrar medición</a>
+    </div>
+  {% endif %}
+
+  <div class="indicator-detail-grid">
+    <section class="panel-card technical-sheet">
+      <p class="eyebrow">Ficha técnica versionada</p>
+      <dl>
+        <div><dt>Numerador</dt><dd>{{ version.numerator_label }}</dd></div>
+        <div><dt>Denominador</dt><dd>{{ version.denominator_label }}</dd></div>
+        <div><dt>Fórmula segura</dt><dd>{{ version.formula_description }}</dd></div>
+        <div><dt>Sentido</dt><dd>{{ version.get_direction_display }}</dd></div>
+        <div><dt>Meta / límite amarillo</dt><dd>{{ version.target|default:"Sin línea base" }} / {{ version.warning_limit|default:"Sin línea base" }}</dd></div>
+        <div><dt>Frecuencia</dt><dd>{{ version.frequency }}</dd></div>
+        <div><dt>Fuente o evidencia</dt><dd>{{ version.evidence_source|default:"Pendiente de definir" }}</dd></div>
+        <div><dt>Regla de validez</dt><dd>{{ version.validity_rule|default:"Sin regla adicional" }}</dd></div>
+        <div><dt>No redundancia</dt><dd>{{ version.non_redundancy_rule|default:"Sin observación" }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel-card">
+      <p class="eyebrow">Serie de mediciones</p>
+      <h2>Historial</h2>
+      <div class="measurement-list">
+        {% for measurement in measurements %}
+          <article>
+            <header>
+              <div><strong>{{ measurement.period.name }}</strong><small>{{ measurement.period.cycle.year }}</small></div>
+              <span class="badge badge--{{ measurement.status|lower }}">{{ measurement.get_status_display }}</span>
+            </header>
+            <div class="measurement-value">
+              {% if measurement.display_result is not None %}
+                <strong>{{ measurement.display_result|floatformat:2 }}{% if version.unit == "%" %}%{% endif %}</strong>
+                <span class="traffic traffic--{{ measurement.traffic_light|lower }}">{{ measurement.get_traffic_light_display }}</span>
+              {% else %}
+                <strong>{{ measurement.get_data_state_display }}</strong>
+              {% endif %}
+            </div>
+            {% if can_enter and measurement.status == "DRAFT" or can_enter and measurement.status == "RETURNED" %}
+              <a class="text-link" href="{% url 'indicators:measurement_action' measurement.pk 'submitted' %}">Enviar a revisión</a>
+            {% elif is_head and measurement.status == "SUBMITTED" %}
+              <div class="button-row">
+                <a class="text-link" href="{% url 'indicators:measurement_action' measurement.pk 'approved' %}">Aprobar</a>
+                <a class="text-link" href="{% url 'indicators:measurement_action' measurement.pk 'returned' %}">Devolver</a>
+                <a class="text-link" href="{% url 'indicators:measurement_action' measurement.pk 'rejected' %}">Rechazar</a>
+              </div>
+            {% endif %}
+          </article>
+        {% empty %}
+          <p class="empty">No existen mediciones para esta ficha.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

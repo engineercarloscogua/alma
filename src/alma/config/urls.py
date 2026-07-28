@@ -9,5 +9,6 @@ urlpatterns = [
     path("", include("apps.planning.urls")),
     path("", include("apps.evidence.urls")),
     path("", include("apps.approvals.urls")),
+    path("", include("apps.indicators.urls")),
     path("", include("apps.core.urls")),
 ]

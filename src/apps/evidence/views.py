@@ -15,9 +15,7 @@ from .services import add_evidence_version, create_evidence
 
 @login_required
 def evidence_create(request, execution_pk):
-    execution = get_object_or_404(
-        execution_queryset_for(request.user), pk=execution_pk
-    )
+    execution = get_object_or_404(execution_queryset_for(request.user), pk=execution_pk)
     if not can_edit_execution(request.user, execution):
         raise PermissionDenied
     form = EvidenceForm(request.POST or None, request.FILES or None)

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action_label }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="form-shell">
+    <div>
+      <p class="eyebrow">Decisión sobre medición</p>
+      <h1>{{ action_label }}</h1>
+      <p>{{ measurement.indicator_version.indicator.code }} · {{ measurement.period }}</p>
+    </div>
+    <form method="post" class="stack-form panel-card">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if action == "RETURNED" or action == "REJECTED" %}
+        <p class="form-help">Debe explicar la corrección requerida o el motivo del rechazo.</p>
+      {% endif %}
+      <div class="button-row">
+        <button class="button button--primary" type="submit">Confirmar</button>
+        <a class="button button--quiet" href="{% url 'indicators:detail' measurement.indicator_version_id %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

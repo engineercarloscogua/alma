@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Medir {{ version.indicator.code }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="form-shell">
+    <div>
+      <p class="eyebrow">Dato trazable</p>
+      <h1>Registrar medición</h1>
+      <p><strong>{{ version.indicator.code }}</strong> · {{ version.indicator.name }}</p>
+      <div class="formula-note">
+        <span>Numerador</span><p>{{ version.numerator_label }}</p>
+        <span>Denominador</span><p>{{ version.denominator_label }}</p>
+        <span>Regla</span><p>{{ version.formula_description }}</p>
+      </div>
+    </div>
+    <form method="post" class="stack-form panel-card">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <p class="form-help">Un numerador igual a cero es un dato válido. “Sin dato” y “No aplica” deben seleccionarse expresamente.</p>
+      <div class="button-row">
+        <button class="button button--primary" type="submit">Guardar borrador</button>
+        <a class="button button--quiet" href="{% url 'indicators:detail' version.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

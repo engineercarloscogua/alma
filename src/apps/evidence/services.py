@@ -33,7 +33,9 @@ def _version_data(file, external_url):
 
 
 @transaction.atomic
-def create_evidence(execution, user, *, title, description="", file=None, external_url="", notes=""):
+def create_evidence(
+    execution, user, *, title, description="", file=None, external_url="", notes=""
+):
     if not can_edit_execution(user, execution):
         raise PermissionDenied("No puede cargar evidencia en este seguimiento.")
     item = EvidenceItem.objects.create(
@@ -57,9 +59,11 @@ def create_evidence(execution, user, *, title, description="", file=None, extern
 
 @transaction.atomic
 def add_evidence_version(item, user, *, file=None, external_url="", notes=""):
-    item = EvidenceItem.objects.select_for_update().select_related(
-        "execution__period", "execution__responsible_actor"
-    ).get(pk=item.pk)
+    item = (
+        EvidenceItem.objects.select_for_update()
+        .select_related("execution__period", "execution__responsible_actor")
+        .get(pk=item.pk)
+    )
     if not can_edit_execution(user, item.execution):
         raise PermissionDenied("No puede versionar esta evidencia.")
     next_version = (item.versions.aggregate(maximum=Max("version"))["maximum"] or 0) + 1
