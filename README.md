@@ -5,11 +5,14 @@ Talento Humano y su División de Seguridad y Salud en el Trabajo.
 
 ## Estado
 
-Las fases 1 a 5 están completadas. La versión actual incluye la fundación
+Las fases 1 a 6 están completadas. La versión actual incluye la fundación
 técnica, matriz RACI, planeación por periodos, seguimiento versionado, evidencias
 protegidas, decisiones de jefatura, medición reproducible mediante indicadores
-y tableros e informes periódicos con trazabilidad de auditoría. La siguiente
-fase incorporará el asistente de consulta con fuentes y permisos.
+y tableros e informes periódicos con trazabilidad de auditoría. También incorpora
+un asistente consultivo sobre los registros estructurados de actividades y un
+corpus autorizado, con permisos por objeto, citas verificables, registro de
+consumo y una pasarela intercambiable de proveedores.
+La siguiente fase corresponde al despliegue de la demo y al endurecimiento.
 
 El alcance público y el avance por fases se mantienen en
 [`docs/CONTEXTO_PUBLICO.md`](docs/CONTEXTO_PUBLICO.md). El contexto
@@ -44,6 +47,7 @@ Después de crear un superusuario, la interfaz funcional está disponible en:
 - `/planeacion/`: ciclos, periodos y programación desde la matriz RACI;
 - `/indicadores/`: fichas, mediciones, semáforos y resultado general;
 - `/informes/`: tableros, informes versionados, auditoría y exportación XLSX;
+- `/asistente/`: consultas sobre actividades y fuentes autorizadas, con citas y evaluación;
 - `/admin/`: parametrización técnica.
 
 Los archivos cargados no se publican como contenido estático. Su descarga exige
@@ -92,6 +96,7 @@ Para una base preparada exclusivamente con identidades y ciclos sintéticos:
 ```powershell
 .\.venv\Scripts\python.exe manage.py seed_indicator_demo
 .\.venv\Scripts\python.exe manage.py seed_report_demo
+.\.venv\Scripts\python.exe manage.py seed_ai_demo
 ```
 
 Los informes mensuales, trimestrales, semestrales y anuales se generan desde el
@@ -100,6 +105,41 @@ excluidos, versión del resultado general, huella SHA-256 y la cadena fuente o
 requisito → actividad → responsable → evidencia → decisión → resultado. Las
 descargas XLSX quedan registradas y las celdas se protegen contra la inyección
 de fórmulas.
+
+## Asistente de IA controlado
+
+El proveedor se configura exclusivamente mediante variables de entorno. Las
+pruebas y la instalación inicial usan un proveedor simulado que no accede a
+Internet:
+
+```env
+ALMA_LLM_PROVIDER=mock
+ALMA_LLM_MODEL=gemini-2.5-flash
+GEMINI_API_KEY=
+```
+
+Para activar Gemini se cambia `ALMA_LLM_PROVIDER=gemini` y se entrega la clave
+como `GEMINI_API_KEY` o `GOOGLE_API_KEY` en el entorno seguro del servidor.
+Nunca debe escribirse una clave en el repositorio.
+
+El asistente recupera primero los seguimientos visibles para el usuario mediante
+los mismos permisos del módulo de planeación. Puede responder sobre actividad,
+responsable, periodo, estado, porcentaje de avance, último reporte, referencias
+y enlaces de evidencia. Cada respuesta conserva una instantánea auditable del
+registro citado.
+
+En esta fase los archivos de evidencia no se abren, extraen, indexan ni envían al
+proveedor. Solo se incorpora su metadato mínimo y un enlace autenticado —o el
+enlace externo registrado—. El RAG sobre el contenido de evidencias se reserva
+para una fase futura con controles adicionales de clasificación, autorización y
+retención.
+
+Además, solo los documentos vigentes, visibles para el usuario y marcados
+expresamente para procesamiento externo pueden formar parte del contexto. Las
+fuentes sensibles se bloquean, las respuestas sin citas verificables se
+presentan como no sustentadas y Gemini no dispone de acciones para modificar,
+aprobar o recalcular información de ALMA. La demo usa únicamente datos y corpus
+sintéticos.
 
 ## Comprobaciones
 

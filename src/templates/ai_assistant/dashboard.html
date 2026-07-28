@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Asistente IA · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading ai-heading">
+    <div>
+      <p class="eyebrow">Fase 6 · Consulta controlada</p>
+      <h1>Asistente de auditoría</h1>
+      <p>Consulta actividades, responsables, estados, avances y fuentes autorizadas con permisos aplicados antes de usar el modelo.</p>
+    </div>
+    <a class="button button--quiet" href="{% url 'ai_assistant:corpus' %}">Ver corpus autorizado</a>
+  </section>
+
+  <section class="ai-layout">
+    <div class="ai-chat-card">
+      <div class="ai-chat-card__header">
+        <span class="ai-orb" aria-hidden="true">A</span>
+        <div>
+          <h2>Haz una pregunta</h2>
+          <p>{{ visible_activities }} seguimiento{{ visible_activities|pluralize }} y {{ authorized_documents }} fuente{{ authorized_documents|pluralize }} visible{{ authorized_documents|pluralize }}</p>
+        </div>
+      </div>
+      <form method="post" class="ai-question-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
+        {{ form.question }}
+        {% for error in form.question.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <small>{{ form.question.help_text }}</small>
+        <div class="ai-submit-row">
+          <span>La IA consulta; no aprueba ni modifica información.</span>
+          <button class="button button--primary" type="submit">Consultar ALMA</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="ai-safety-card">
+      <p class="eyebrow">Controles activos</p>
+      <h2>Respuesta protegida</h2>
+      <ul>
+        <li>Actividades visibles y corpus autorizado.</li>
+        <li>Filtro por permisos antes de consultar.</li>
+        <li>Citas al seguimiento o documento utilizado.</li>
+        <li>Enlaces protegidos sin leer los archivos.</li>
+        <li>Registro de modelo, consumo y latencia.</li>
+        <li>Advertencia cuando falta soporte.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="catalog-heading">
+    <div><p class="eyebrow">Historial auditable</p><h2>Consultas recientes</h2></div>
+    <p>La jefatura puede auditar las consultas; cada persona conserva acceso a las propias.</p>
+  </section>
+  <div class="table-shell ai-history">
+    <table>
+      <thead><tr><th>Pregunta</th><th>Usuario</th><th>Estado</th><th>Proveedor</th><th>Fecha</th><th></th></tr></thead>
+      <tbody>
+        {% for item in recent_queries %}
+          <tr>
+            <td><strong>{{ item.question|truncatechars:90 }}</strong></td>
+            <td>{{ item.asked_by.display_name }}</td>
+            <td><span class="badge badge--{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+            <td>{{ item.provider }}<small>{{ item.model_name|default:"Sin modelo" }}</small></td>
+            <td>{{ item.created_at|date:"d/m/Y H:i" }}</td>
+            <td><a class="text-link" href="{% url 'ai_assistant:detail' item.pk %}">Abrir</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">Todavía no existen consultas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

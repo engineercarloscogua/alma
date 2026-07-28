@@ -37,6 +37,7 @@ LOCAL_APPS = [
     "apps.approvals",
     "apps.indicators",
     "apps.reports",
+    "apps.ai_assistant",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -123,6 +124,20 @@ MEDIA_ROOT = BASE_DIR / "media"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
 ALMA_MAX_EVIDENCE_SIZE = 25 * 1024 * 1024
+
+ALMA_LLM_PROVIDER = env("ALMA_LLM_PROVIDER", default="mock").lower()
+ALMA_LLM_MODEL = env("ALMA_LLM_MODEL", default="gemini-2.5-flash")
+ALMA_LLM_API_KEY = env(
+    "GEMINI_API_KEY",
+    default=env("GOOGLE_API_KEY", default=""),
+)
+ALMA_LLM_TIMEOUT_SECONDS = env.int("ALMA_LLM_TIMEOUT_SECONDS", default=30)
+ALMA_AI_MAX_CONTEXT_CHUNKS = env.int("ALMA_AI_MAX_CONTEXT_CHUNKS", default=6)
+ALMA_AI_MAX_ACTIVITY_CONTEXT = env.int("ALMA_AI_MAX_ACTIVITY_CONTEXT", default=10)
+ALMA_AI_MAX_QUESTIONS_PER_15_MINUTES = env.int(
+    "ALMA_AI_MAX_QUESTIONS_PER_15_MINUTES",
+    default=20,
+)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

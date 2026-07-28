@@ -20,3 +20,5 @@ STORAGES = {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+ALMA_LLM_PROVIDER = "mock"
+ALMA_LLM_API_KEY = ""

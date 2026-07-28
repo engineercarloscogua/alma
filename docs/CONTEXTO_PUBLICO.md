@@ -1,7 +1,7 @@
 # Contexto público de ALMA
 
-**Versión:** 0.5.0
-**Estado:** fases de fundación, responsabilidades, seguimiento, indicadores e informes completadas.
+**Versión:** 0.6.0
+**Estado:** fases de fundación, responsabilidades, seguimiento, indicadores, informes y asistente controlado completadas.
 
 ## Propósito
 
@@ -33,11 +33,15 @@ preparación de informes periódicos.
   cobertura y resultados por dimensión/general.
 - `reports`: tableros por rol, informes periódicos inmutables, vistas de
   auditoría, exportación XLSX y registro de descargas.
+- `ai_assistant`: consulta de actividades, responsables, estados, avances y
+  enlaces visibles; corpus autorizado, citas verificables, pasarela
+  Gemini/simulada y evaluación.
 
 ## Próximas fases
 
-1. Asistente de consulta con permisos y referencias a fuentes autorizadas.
-2. Demo desplegada con datos completamente sintéticos y endurecimiento.
+1. Demo desplegada con datos completamente sintéticos y endurecimiento.
+2. Fase posterior de RAG sobre contenido de evidencias, sujeta a autorización,
+   clasificación y controles de privacidad adicionales.
 
 ## Protección de información
 
@@ -56,10 +60,15 @@ privados y autorizados.
 
 ## Estado de calidad
 
-El proyecto cuenta con migraciones reproducibles, 32 pruebas automatizadas,
+El proyecto cuenta con migraciones reproducibles, 45 pruebas automatizadas,
 83 % de cobertura, análisis estático y comprobaciones de configuración para
 desarrollo y producción. Las evidencias no se exponen mediante una ruta pública
 de medios, las decisiones funcionales se validan en el servidor y las fórmulas
 vigentes no pueden modificarse sin crear una nueva versión. Los informes se
 sellan con SHA-256, preservan sus exclusiones y restringen consulta y
-exportación según el alcance de cada usuario.
+exportación según el alcance de cada usuario. El asistente reutiliza esos
+permisos para consultar registros estructurados, filtra el corpus antes de
+llamar al proveedor, bloquea fuentes sensibles, exige citas y registra modelo,
+consumo, latencia y evaluación sin otorgar capacidades de escritura. En la fase
+actual solo expone enlaces protegidos a evidencias: no lee ni indexa el
+contenido de los archivos.

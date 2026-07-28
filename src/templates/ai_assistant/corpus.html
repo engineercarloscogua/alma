@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Corpus autorizado · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gobierno documental</p>
+      <h1>Corpus autorizado</h1>
+      <p>Fuentes vigentes que pueden recuperarse según el alcance del usuario.</p>
+    </div>
+    <a class="button button--quiet" href="{% url 'ai_assistant:dashboard' %}">Volver al asistente</a>
+  </section>
+
+  <div class="corpus-grid">
+    {% for document in documents %}
+      <article>
+        <div class="corpus-card__top">
+          <span class="badge">{{ document.get_source_type_display }}</span>
+          <span class="badge badge--{{ document.classification|lower }}">{{ document.get_classification_display }}</span>
+        </div>
+        <p class="eyebrow">{{ document.source_code }} · versión {{ document.version }}</p>
+        <h2>{{ document.title }}</h2>
+        <dl>
+          <div><dt>Fragmentos</dt><dd>{{ document.chunks.count }}</dd></div>
+          <div><dt>Procesamiento externo</dt><dd>{{ document.external_processing_allowed|yesno:"Autorizado,No autorizado" }}</dd></div>
+          <div><dt>Vigencia</dt><dd>{{ document.valid_from|date:"d/m/Y"|default:"Sin inicio" }} – {{ document.valid_until|date:"d/m/Y"|default:"abierta" }}</dd></div>
+        </dl>
+        <code>SHA-256 {{ document.content_sha256 }}</code>
+      </article>
+    {% empty %}
+      <div class="empty-state"><h2>No hay documentos autorizados para tu alcance.</h2></div>
+    {% endfor %}
+  </div>
+{% endblock %}

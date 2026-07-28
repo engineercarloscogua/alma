@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta del asistente · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading ai-detail-heading">
+    <div>
+      <p class="eyebrow">Consulta registrada · {{ query.created_at|date:"d/m/Y H:i" }}</p>
+      <h1>{{ query.question }}</h1>
+      <p>Consultado por {{ query.asked_by.display_name }}</p>
+    </div>
+    <div class="detail-status">
+      <span class="badge badge--{{ query.status|lower }}">{{ query.get_status_display }}</span>
+      <small>{{ query.provider }} · {{ query.model_name|default:"sin llamada externa" }}</small>
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <a class="button button--quiet" href="{% url 'ai_assistant:dashboard' %}">Nueva consulta</a>
+    <a class="back-link" href="{% url 'ai_assistant:corpus' %}">Revisar corpus</a>
+  </div>
+
+  <section class="ai-answer-card {% if not query.grounded %}ai-answer-card--warning{% endif %}">
+    <div class="ai-answer-card__label">
+      <span class="ai-orb" aria-hidden="true">A</span>
+      <div><p class="eyebrow">Respuesta de ALMA</p><span>{% if query.grounded %}Con soporte verificable{% else %}Requiere revisión{% endif %}</span></div>
+    </div>
+    <div class="ai-answer">{{ query.answer|linebreaks }}</div>
+    {% if query.uncertainty_notice %}
+      <div class="ai-notice"><strong>Alcance:</strong> {{ query.uncertainty_notice }}</div>
+    {% endif %}
+  </section>
+
+  <section class="catalog-heading">
+    <div><p class="eyebrow">Información utilizada</p><h2>Citas verificables</h2></div>
+    <p>Se conserva la instantánea exacta del seguimiento o documento usado al responder.</p>
+  </section>
+  <div class="citation-grid">
+    {% for citation in query.citations.all %}
+      <article>
+        <span class="citation-label">{{ citation.reference_label }}</span>
+        {% if citation.execution %}
+          <div>
+            <strong>{{ citation.snapshot.activity_code }} · {{ citation.snapshot.activity }}</strong>
+            <small>{{ citation.snapshot.responsible }} · {{ citation.snapshot.period }} {{ citation.snapshot.cycle_year }}</small>
+            <p>
+              Estado: <strong>{{ citation.snapshot.status_label }}</strong> ·
+              Avance: <strong>{{ citation.snapshot.progress_percentage }} %</strong>
+            </p>
+            {% if citation.snapshot.latest_summary %}
+              <p>{{ citation.snapshot.latest_summary }}</p>
+            {% endif %}
+            <p>
+              <a class="text-link" href="{{ citation.snapshot.execution_url }}">Abrir seguimiento</a>
+            </p>
+            {% if citation.snapshot.evidence %}
+              <details>
+                <summary>{{ citation.snapshot.evidence|length }} evidencia{{ citation.snapshot.evidence|length|pluralize }}</summary>
+                <ul>
+                  {% for evidence in citation.snapshot.evidence %}
+                    <li>
+                      <a class="text-link" href="{{ evidence.url }}"{% if evidence.kind == "external_url" %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                        {{ evidence.title }} · v{{ evidence.version }}
+                      </a>
+                      <small>{{ evidence.kind_label }} · SHA-256 {{ evidence.sha256|truncatechars:18 }}</small>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% else %}
+              <small>Sin evidencias registradas.</small>
+            {% endif %}
+          </div>
+        {% else %}
+          <div>
+            <strong>{{ citation.chunk.document.source_code }} · {{ citation.chunk.document.title }}</strong>
+            <small>Versión {{ citation.chunk.document.version }} · {{ citation.chunk.location_label }}</small>
+            <p>{{ citation.chunk.content }}</p>
+            <code>SHA-256 {{ citation.chunk.content_sha256 }}</code>
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}
+      <div class="empty-state"><h2>No existen citas verificadas para esta respuesta.</h2></div>
+    {% endfor %}
+  </div>
+
+  <section class="ai-technical">
+    <div><span>Entrada</span><strong>{{ query.prompt_tokens }} tokens</strong></div>
+    <div><span>Salida</span><strong>{{ query.output_tokens }} tokens</strong></div>
+    <div><span>Latencia</span><strong>{{ query.latency_ms }} ms</strong></div>
+    <div><span>Contexto</span><code>{{ query.corpus_fingerprint|truncatechars:18 }}</code></div>
+  </section>
+
+  {% if feedback_form %}
+    <section class="feedback-card">
+      <div><p class="eyebrow">Evaluación</p><h2>¿La respuesta fue útil?</h2></div>
+      <form method="post" action="{% url 'ai_assistant:feedback' query.pk %}">
+        {% csrf_token %}
+        {{ feedback_form.as_p }}
+        <button class="button button--primary" type="submit">Registrar evaluación</button>
+      </form>
+    </section>
+  {% elif query.feedback %}
+    <section class="feedback-card feedback-card--done">
+      <div><p class="eyebrow">Evaluación registrada</p><h2>{{ query.feedback.get_rating_display }}</h2></div>
+      {% if query.feedback.comment %}<p>{{ query.feedback.comment }}</p>{% endif %}
+    </section>
+  {% endif %}
+{% endblock %}
