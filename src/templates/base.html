@@ -5,33 +5,58 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ALMA: seguimiento a la gestión de Talento Humano">
+    <meta name="theme-color" content="#00594e">
     <title>{% block title %}ALMA{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/alma.css' %}">
+    <script src="{% static 'js/alma.js' %}" defer></script>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="{% url 'core:home' %}" aria-label="Inicio de ALMA">
-        <span class="brand__mark" aria-hidden="true">A</span>
-        <span>
-          <strong>ALMA</strong>
-          <small>Gestión de Talento Humano</small>
-        </span>
-      </a>
-      <nav aria-label="Navegación principal">
-        {% if user.is_authenticated %}
-          <a href="{% url 'planning:dashboard' %}">Panel</a>
-          <a href="{% url 'indicators:dashboard' %}">Indicadores</a>
-          <a href="{% url 'reports:dashboard' %}">Informes</a>
-          <a href="{% url 'ai_assistant:dashboard' %}">Asistente IA</a>
-          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
-          <form method="post" action="{% url 'logout' %}" class="inline-form">
-            {% csrf_token %}
-            <button type="submit" class="nav-button">Salir</button>
-          </form>
-        {% else %}
-          <a href="{% url 'login' %}">Ingresar</a>
-        {% endif %}
-      </nav>
+    <header class="app-header">
+      <div class="topbar">
+        <a class="brand" href="{% url 'core:home' %}" aria-label="Inicio de ALMA">
+          <span class="brand__mark" aria-hidden="true">A</span>
+          <span>
+            <strong>ALMA</strong>
+            <small>Gestión de Talento Humano</small>
+          </span>
+        </a>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="main-navigation"
+        >
+          <span aria-hidden="true"></span>
+          Menú
+        </button>
+        <nav id="main-navigation" aria-label="Navegación principal">
+          {% if user.is_authenticated %}
+            <a
+              href="{% url 'planning:dashboard' %}"
+              {% if request.resolver_match.namespace == "planning" %}class="is-active" aria-current="page"{% endif %}
+            >Panel</a>
+            <a
+              href="{% url 'indicators:dashboard' %}"
+              {% if request.resolver_match.namespace == "indicators" %}class="is-active" aria-current="page"{% endif %}
+            >Indicadores</a>
+            <a
+              href="{% url 'reports:dashboard' %}"
+              {% if request.resolver_match.namespace == "reports" %}class="is-active" aria-current="page"{% endif %}
+            >Informes</a>
+            <a
+              href="{% url 'ai_assistant:dashboard' %}"
+              {% if request.resolver_match.namespace == "ai_assistant" %}class="is-active" aria-current="page"{% endif %}
+            >Asistente IA</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="nav-button">Salir</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="is-active">Ingresar</a>
+          {% endif %}
+        </nav>
+      </div>
     </header>
     <main>
       {% if messages %}
@@ -43,6 +68,7 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
+    {% include "includes/context_help.html" %}
     <footer>
       <span>ALMA · Plataforma institucional de seguimiento</span>
       <a href="{% url 'core:health' %}">Estado del servicio</a>

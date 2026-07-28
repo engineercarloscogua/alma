@@ -7,7 +7,7 @@
     <div>
       <p class="eyebrow">Parametrización</p>
       <h1>Ciclos y periodos</h1>
-      <p>Defina cuándo se reporta y genere seguimientos desde la matriz RACI vigente.</p>
+      <p>Prepare cada vigencia, ajuste su plan anual y genere seguimientos sin alterar la historia.</p>
     </div>
     <div class="button-row">
       <a class="button button--quiet" href="{% url 'planning:period_create' %}">Nuevo periodo</a>
@@ -22,24 +22,39 @@
           <div>
             <span class="badge">{{ cycle.get_status_display }}</span>
             <h2>{{ cycle.name }}</h2>
-            <p>{{ cycle.start_date|date:"d/m/Y" }} — {{ cycle.end_date|date:"d/m/Y" }}</p>
+            <p>
+              {% if cycle.start_date and cycle.end_date %}
+                {{ cycle.start_date|date:"d/m/Y" }} — {{ cycle.end_date|date:"d/m/Y" }}
+              {% else %}
+                Fechas pendientes
+              {% endif %}
+            </p>
           </div>
           <strong class="year">{{ cycle.year }}</strong>
         </header>
+        <div class="button-row plan-cycle-actions">
+          <a class="button button--primary" href="{% url 'planning:annual_plan_detail' cycle.pk %}">Abrir plan anual</a>
+          <a class="button button--quiet" href="{% url 'planning:cycle_clone' cycle.pk %}">Clonar vigencia</a>
+        </div>
         <div class="period-list">
           {% for period in cycle.periods.all %}
             <div class="period-row">
               <div>
                 <strong>{{ period.name }}</strong>
-                <small>{{ period.get_period_type_display }} · vence {{ period.due_date|date:"d/m/Y" }}</small>
+                <small>
+                  {{ period.get_period_type_display }} ·
+                  {% if period.due_date %}vence {{ period.due_date|date:"d/m/Y" }}{% else %}fechas pendientes{% endif %}
+                </small>
               </div>
               <div>
                 <span>{{ period.executions.count }} seguimientos</span>
                 {% if period.status == "OPEN" %}
                   <form method="post" action="{% url 'planning:period_schedule' period.pk %}" class="inline-form">
                     {% csrf_token %}
-                    <button class="button button--quiet" type="submit">Programar desde RACI</button>
+                    <button class="button button--quiet" type="submit">Generar seguimientos</button>
                   </form>
+                {% elif cycle.status == "DRAFT" %}
+                  <a class="text-link" href="{% url 'planning:period_update' period.pk %}">Configurar fechas</a>
                 {% endif %}
               </div>
             </div>

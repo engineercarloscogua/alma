@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Historial {{ plan_item.activity.code }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading">
+    <div>
+      <p class="eyebrow">Trazabilidad del plan anual</p>
+      <h1>{{ plan_item.activity.code }}</h1>
+      <p>{{ plan_item.activity.description }}</p>
+    </div>
+    <a class="button button--quiet" href="{% url 'planning:annual_plan_detail' plan_item.cycle.pk %}">
+      Volver al plan {{ plan_item.cycle.year }}
+    </a>
+  </section>
+
+  <div class="plan-history">
+    {% for change in changes %}
+      <article class="panel-card plan-history__item">
+        <header>
+          <div>
+            <span class="badge">{{ change.get_action_display }}</span>
+            <h2>{{ change.reason }}</h2>
+          </div>
+          <div class="plan-history__meta">
+            <strong>{{ change.changed_by.get_full_name|default:change.changed_by.username }}</strong>
+            <span>{{ change.created_at|date:"d/m/Y H:i" }}</span>
+          </div>
+        </header>
+        <dl>
+          <div>
+            <dt>Responsable anterior</dt>
+            <dd>{{ change.before_snapshot.responsible_actor_name|default:"—" }}</dd>
+          </div>
+          <div>
+            <dt>Responsable resultante</dt>
+            <dd>{{ change.after_snapshot.responsible_actor_name|default:"—" }}</dd>
+          </div>
+          <div>
+            <dt>Aplicabilidad</dt>
+            <dd>
+              {{ change.after_snapshot.inclusion_status_label|default:change.after_snapshot.inclusion_status|default:"—" }}
+            </dd>
+          </div>
+          <div>
+            <dt>Frecuencia de ejecución</dt>
+            <dd>
+              {{ change.after_snapshot.execution_frequency_label|default:change.after_snapshot.execution_frequency|default:"—" }}
+            </dd>
+          </div>
+          <div>
+            <dt>Frecuencia de seguimiento</dt>
+            <dd>
+              {{ change.after_snapshot.monitoring_frequency_label|default:change.after_snapshot.monitoring_frequency|default:"—" }}
+            </dd>
+          </div>
+          <div>
+            <dt>Fecha objetivo resultante</dt>
+            <dd>{{ change.after_snapshot.target_date|default:"—" }}</dd>
+          </div>
+        </dl>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <h2>Sin cambios registrados</h2>
+        <p>Las modificaciones futuras quedarán registradas aquí.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

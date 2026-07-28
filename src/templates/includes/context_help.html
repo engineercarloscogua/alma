@@ -1,0 +1,138 @@
+<div class="help-nudge" data-help-nudge>
+  <strong>¿Necesita orientación?</strong>
+  <span>La guía de esta pantalla está aquí.</span>
+  <button type="button" aria-label="Ocultar indicación" data-help-nudge-close>×</button>
+</div>
+
+<button
+  class="help-launcher"
+  type="button"
+  aria-label="Abrir instrucciones de uso"
+  aria-expanded="false"
+  aria-controls="context-help-panel"
+  data-help-open
+>
+  <span aria-hidden="true">?</span>
+  <strong>Ayuda</strong>
+</button>
+
+<div class="help-backdrop" data-help-backdrop hidden></div>
+<aside
+  class="help-panel"
+  id="context-help-panel"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="context-help-title"
+  aria-hidden="true"
+  inert
+  data-help-panel
+>
+  <header>
+    <div>
+      <p class="eyebrow">Guía contextual</p>
+      <h2 id="context-help-title">
+        {% if request.resolver_match.namespace == "planning" %}
+          Planeación y seguimiento
+        {% elif request.resolver_match.namespace == "indicators" %}
+          Indicadores de gestión
+        {% elif request.resolver_match.namespace == "reports" %}
+          Informes y resultados
+        {% elif request.resolver_match.namespace == "ai_assistant" %}
+          Asistente de consulta
+        {% elif request.resolver_match.url_name == "login" %}
+          Acceso a ALMA
+        {% else %}
+          Cómo usar ALMA
+        {% endif %}
+      </h2>
+    </div>
+    <button class="help-close" type="button" aria-label="Cerrar instrucciones" data-help-close>×</button>
+  </header>
+
+  <div class="help-panel__content">
+    {% if request.resolver_match.namespace == "planning" %}
+      {% if request.resolver_match.url_name == "annual_plan_detail" %}
+        <p>
+          Esta pantalla prepara una vigencia antes de ponerla en operación.
+          Los avisos superiores indican exactamente qué falta para activarla.
+        </p>
+        <ol class="help-steps">
+          <li><span>1</span><div><strong>Complete el calendario</strong><p>Defina fechas del ciclo y de cada periodo.</p></div></li>
+          <li><span>2</span><div><strong>Concerte el plan</strong><p>Revise responsables, frecuencias, fechas y aplicabilidad.</p></div></li>
+          <li><span>3</span><div><strong>Active la vigencia</strong><p>El botón aparecerá cuando no existan pendientes críticos.</p></div></li>
+        </ol>
+        <div class="help-tip"><strong>Importante</strong><p>Clonar una vigencia nunca copia avances, evidencias ni resultados.</p></div>
+      {% elif request.resolver_match.url_name == "cycle_list" %}
+        <p>
+          Administre aquí las vigencias. Abra un plan para prepararlo o clone
+          una vigencia anterior para reutilizar su estructura.
+        </p>
+        <ol class="help-steps">
+          <li><span>1</span><div><strong>Abra el plan anual</strong><p>Revise actividades, responsables y calendario.</p></div></li>
+          <li><span>2</span><div><strong>Genere seguimientos</strong><p>Hágalo únicamente sobre periodos abiertos de un plan activo.</p></div></li>
+        </ol>
+      {% else %}
+        <p>
+          El panel reúne las actividades visibles para su perfil. Use los
+          filtros para encontrar una persona, actividad, estado o vigencia.
+        </p>
+        <ol class="help-steps">
+          <li><span>1</span><div><strong>Filtre la información</strong><p>Combine búsqueda, estado y año.</p></div></li>
+          <li><span>2</span><div><strong>Abra una actividad</strong><p>Consulte avances, evidencias y decisiones.</p></div></li>
+          <li><span>3</span><div><strong>Actúe según su rol</strong><p>Reporte avances o revise lo enviado a jefatura.</p></div></li>
+        </ol>
+      {% endif %}
+    {% elif request.resolver_match.namespace == "indicators" %}
+      <p>
+        Consulte el resultado general, la cobertura y las fichas que explican
+        cada medición. Solo los datos aprobados alimentan el resultado oficial.
+      </p>
+      <ol class="help-steps">
+        <li><span>1</span><div><strong>Seleccione la vigencia</strong><p>Cada año conserva fórmulas y resultados propios.</p></div></li>
+        <li><span>2</span><div><strong>Revise la cobertura</strong><p>“Cero”, “sin dato” y “no aplica” tienen significados diferentes.</p></div></li>
+        <li><span>3</span><div><strong>Abra la ficha</strong><p>Verifique fórmula, meta, variables y trazabilidad.</p></div></li>
+      </ol>
+    {% elif request.resolver_match.namespace == "reports" %}
+      <p>
+        Esta sección presenta resultados consolidados y conserva informes
+        sellados por periodo, alcance, fecha de corte y versión.
+      </p>
+      <ol class="help-steps">
+        <li><span>1</span><div><strong>Elija la vigencia</strong><p>Los datos cambian sin mezclar años.</p></div></li>
+        <li><span>2</span><div><strong>Interprete el resumen</strong><p>Compare avance, vencimientos, mediciones y cobertura.</p></div></li>
+        <li><span>3</span><div><strong>Genere o abra un informe</strong><p>La versión queda trazable y reproducible.</p></div></li>
+      </ol>
+    {% elif request.resolver_match.namespace == "ai_assistant" %}
+      <p>
+        Pregunte por actividades, responsables, estados, avances y enlaces
+        visibles. Las respuestas deben incluir referencias verificables.
+      </p>
+      <div class="help-tip">
+        <strong>Ejemplo de consulta</strong>
+        <p>“¿Qué actividades de Claudia García están pendientes en 2026?”</p>
+      </div>
+      <p class="help-note">El asistente es consultivo: no modifica ni aprueba registros.</p>
+    {% elif request.resolver_match.url_name == "login" %}
+      <p>
+        Ingrese con la cuenta asignada. Los permisos determinan qué actividades,
+        indicadores e informes puede consultar o modificar.
+      </p>
+      <div class="help-tip"><strong>¿No puede entrar?</strong><p>Solicite a la administración restablecer su contraseña; ALMA no puede mostrar claves existentes.</p></div>
+    {% else %}
+      <p>
+        ALMA conecta planeación, responsabilidades, evidencias, indicadores e
+        informes para explicar la gestión de Talento Humano año tras año.
+      </p>
+      <ol class="help-steps">
+        <li><span>1</span><div><strong>Panel</strong><p>Consulte y atienda actividades.</p></div></li>
+        <li><span>2</span><div><strong>Indicadores</strong><p>Mida resultados y cobertura.</p></div></li>
+        <li><span>3</span><div><strong>Informes</strong><p>Consolide y sustente la gestión.</p></div></li>
+      </ol>
+    {% endif %}
+  </div>
+
+  <footer>
+    <span>La guía cambia según la pantalla.</span>
+    <small>Presione Esc para cerrar.</small>
+  </footer>
+</aside>

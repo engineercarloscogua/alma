@@ -5,14 +5,21 @@ Talento Humano y su División de Seguridad y Salud en el Trabajo.
 
 ## Estado
 
-Las fases 1 a 6 están completadas. La versión actual incluye la fundación
+Las fases 1 a 7A están completadas. La versión actual incluye la fundación
 técnica, matriz RACI, planeación por periodos, seguimiento versionado, evidencias
 protegidas, decisiones de jefatura, medición reproducible mediante indicadores
 y tableros e informes periódicos con trazabilidad de auditoría. También incorpora
 un asistente consultivo sobre los registros estructurados de actividades y un
 corpus autorizado, con permisos por objeto, citas verificables, registro de
-consumo y una pasarela intercambiable de proveedores.
-La siguiente fase corresponde al despliegue de la demo y al endurecimiento.
+consumo y una pasarela intercambiable de proveedores. La fase 7A agrega planes
+anuales por vigencia, clonación controlada, fechas pendientes, aplicabilidad,
+frecuencias separadas y reasignaciones auditables sin alterar el historial.
+La siguiente fase construirá el tablero ejecutivo gráfico; después se realizará
+el despliegue de la demo y el endurecimiento.
+
+La interfaz incluye navegación adaptable y una guía flotante contextual que
+explica el propósito, la secuencia recomendada y las precauciones de cada
+módulo sin interrumpir la operación.
 
 El alcance público y el avance por fases se mantienen en
 [`docs/CONTEXTO_PUBLICO.md`](docs/CONTEXTO_PUBLICO.md). El contexto
@@ -44,7 +51,7 @@ Después de crear un superusuario, la interfaz funcional está disponible en:
 
 - `/cuenta/login/`: acceso;
 - `/panel/`: seguimientos propios o vista consolidada de jefatura;
-- `/planeacion/`: ciclos, periodos y programación desde la matriz RACI;
+- `/planeacion/`: ciclos, planes anuales clonables, periodos y seguimientos;
 - `/indicadores/`: fichas, mediciones, semáforos y resultado general;
 - `/informes/`: tableros, informes versionados, auditoría y exportación XLSX;
 - `/asistente/`: consultas sobre actividades y fuentes autorizadas, con citas y evaluación;

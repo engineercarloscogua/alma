@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Plan {{ cycle.year }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Fase 7A · Planeación anual</p>
+      <h1>{{ cycle.name }}</h1>
+      <p>
+        {{ cycle.get_status_display }} ·
+        {% if cycle.cloned_from %}clonado desde {{ cycle.cloned_from.year }}{% else %}ciclo original{% endif %}
+      </p>
+    </div>
+    <div class="button-row">
+      <a class="button button--quiet" href="{% url 'planning:cycle_list' %}">Todos los ciclos</a>
+      {% if is_draft %}
+        <a class="button button--quiet" href="{% url 'planning:cycle_update' cycle.pk %}">Fechas del ciclo</a>
+        <a class="button button--primary" href="{% url 'planning:plan_activity_create' cycle.pk %}">Agregar actividad</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="summary-grid plan-summary-grid">
+    <article><span>Incluidas</span><strong>{{ included_count }}</strong></article>
+    <article><span>No aplican</span><strong>{{ excluded_count }}</strong></article>
+    <article><span>Periodos</span><strong>{{ cycle.periods.count }}</strong></article>
+    <article>
+      <span>Preparación</span>
+      <strong>{% if readiness_issues %}{{ readiness_issues|length }} pendiente{{ readiness_issues|length|pluralize }}{% else %}Lista{% endif %}</strong>
+    </article>
+  </section>
+
+  {% if readiness_issues %}
+    <section class="notice-card plan-readiness">
+      <div>
+        <p class="eyebrow">Antes de activar</p>
+        <h2>Complete la preparación del ciclo</h2>
+      </div>
+      <ul>
+        {% for issue in readiness_issues %}<li>{{ issue }}</li>{% endfor %}
+      </ul>
+    </section>
+  {% elif is_draft %}
+    <section class="notice-card plan-readiness plan-readiness--ready">
+      <div><p class="eyebrow">Validación completa</p><h2>El plan está listo para activarse</h2></div>
+      <form method="post" action="{% url 'planning:cycle_activate' cycle.pk %}">
+        {% csrf_token %}
+        <button class="button button--primary" type="submit">Activar plan anual</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="catalog-heading">
+    <div><p class="eyebrow">Calendario</p><h2>Periodos de seguimiento</h2></div>
+    {% if is_draft %}<a class="text-link" href="{% url 'planning:period_create' %}?ciclo={{ cycle.pk }}">Agregar periodo</a>{% endif %}
+  </section>
+  <div class="period-list plan-periods">
+    {% for period in cycle.periods.all %}
+      <div class="period-row">
+        <div>
+          <strong>{{ period.name }}</strong>
+          <small>{{ period.get_period_type_display }} · {{ period.get_status_display }}</small>
+        </div>
+        <div>
+          {% if period.start_date %}
+            <span>{{ period.start_date|date:"d/m/Y" }} – {{ period.due_date|date:"d/m/Y" }}</span>
+          {% else %}
+            <span>Fechas pendientes</span>
+          {% endif %}
+          {% if is_draft %}<a class="text-link" href="{% url 'planning:period_update' period.pk %}">Configurar</a>{% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="empty">No hay periodos definidos.</p>
+    {% endfor %}
+  </div>
+
+  <section class="catalog-heading">
+    <div><p class="eyebrow">Estructura anual</p><h2>Actividades y responsables</h2></div>
+    <p>La frecuencia de ejecución indica cuándo se realiza; la de seguimiento, cuándo debe reportarse.</p>
+  </section>
+  <div class="table-shell annual-plan-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Actividad</th>
+          <th>Responsable</th>
+          <th>Ejecución</th>
+          <th>Seguimiento</th>
+          <th>Fechas</th>
+          <th>Aplicabilidad</th>
+          <th>Referencia anterior</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr class="{% if item.inclusion_status == 'EXCLUDED' %}plan-row--excluded{% endif %}">
+            <td>
+              <strong>{{ item.activity.code }}</strong>
+              <small>{{ item.activity.description|truncatechars:110 }}</small>
+              <small>{{ item.activity.macroprocess.name }}</small>
+            </td>
+            <td>{{ item.responsible_actor.name|default:"Pendiente" }}</td>
+            <td>{{ item.get_execution_frequency_display }}</td>
+            <td>{{ item.get_monitoring_frequency_display }}</td>
+            <td>
+              {% if item.planned_start_date %}
+                {{ item.planned_start_date|date:"d/m/Y" }}<small>Objetivo {{ item.target_date|date:"d/m/Y" }}</small>
+              {% else %}
+                <span class="badge badge--warning">Pendientes</span>
+              {% endif %}
+            </td>
+            <td><span class="badge">{{ item.get_inclusion_status_display }}</span></td>
+            <td>
+              {% if item.source_plan %}
+                <strong>{{ item.source_plan.cycle.year }}</strong>
+                <small>{{ item.source_plan.responsible_actor.name|default:"Sin responsable" }}</small>
+                {% if item.responsible_actor_id != item.source_plan.responsible_actor_id %}
+                  <small>Responsable ajustado</small>
+                {% endif %}
+                {% if item.inclusion_status != item.source_plan.inclusion_status %}
+                  <small>Aplicabilidad ajustada</small>
+                {% endif %}
+              {% elif cycle.cloned_from %}
+                <span>Derivada de registros {{ cycle.cloned_from.year }}</span>
+              {% else %}
+                <span>Incorporada en {{ cycle.year }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="plan-row-actions">
+                {% if is_draft %}
+                  <a class="text-link" href="{% url 'planning:plan_item_update' item.pk %}">Configurar</a>
+                {% endif %}
+                <a class="text-link" href="{% url 'planning:plan_item_reassign' item.pk %}">Reasignar</a>
+                <a class="text-link" href="{% url 'planning:plan_item_history' item.pk %}">Historial</a>
+              </div>
+              {% if is_draft %}
+                <form method="post" action="{% url 'planning:plan_item_inclusion' item.pk %}" class="plan-toggle-form">
+                  {% csrf_token %}
+                  <label>
+                    Motivo
+                    <input name="reason" required maxlength="500" placeholder="Justificación breve">
+                  </label>
+                  {% if item.inclusion_status == "INCLUDED" %}
+                    <button class="text-link" type="submit" name="included" value="0">Marcar no aplica</button>
+                  {% else %}
+                    <button class="text-link" type="submit" name="included" value="1">Incluir nuevamente</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty">El plan todavía no contiene actividades.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
