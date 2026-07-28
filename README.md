@@ -5,10 +5,11 @@ Talento Humano y su División de Seguridad y Salud en el Trabajo.
 
 ## Estado
 
-Las fases 1 a 4 están completadas. La versión actual incluye la fundación
+Las fases 1 a 5 están completadas. La versión actual incluye la fundación
 técnica, matriz RACI, planeación por periodos, seguimiento versionado, evidencias
-protegidas, decisiones de jefatura y medición reproducible mediante indicadores.
-La siguiente fase incorporará tableros ampliados e informes exportables.
+protegidas, decisiones de jefatura, medición reproducible mediante indicadores
+y tableros e informes periódicos con trazabilidad de auditoría. La siguiente
+fase incorporará el asistente de consulta con fuentes y permisos.
 
 El alcance público y el avance por fases se mantienen en
 [`docs/CONTEXTO_PUBLICO.md`](docs/CONTEXTO_PUBLICO.md). El contexto
@@ -42,6 +43,7 @@ Después de crear un superusuario, la interfaz funcional está disponible en:
 - `/panel/`: seguimientos propios o vista consolidada de jefatura;
 - `/planeacion/`: ciclos, periodos y programación desde la matriz RACI;
 - `/indicadores/`: fichas, mediciones, semáforos y resultado general;
+- `/informes/`: tableros, informes versionados, auditoría y exportación XLSX;
 - `/admin/`: parametrización técnica.
 
 Los archivos cargados no se publican como contenido estático. Su descarga exige
@@ -89,7 +91,15 @@ Para una base preparada exclusivamente con identidades y ciclos sintéticos:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py seed_indicator_demo
+.\.venv\Scripts\python.exe manage.py seed_report_demo
 ```
+
+Los informes mensuales, trimestrales, semestrales y anuales se generan desde el
+mismo motor. Cada versión conserva fecha de corte, alcance, cobertura, datos
+excluidos, versión del resultado general, huella SHA-256 y la cadena fuente o
+requisito → actividad → responsable → evidencia → decisión → resultado. Las
+descargas XLSX quedan registradas y las celdas se protegen contra la inyección
+de fórmulas.
 
 ## Comprobaciones
 

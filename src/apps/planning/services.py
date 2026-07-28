@@ -41,7 +41,7 @@ def can_edit_execution(user, execution):
     )
 
 
-def _frequency_matches(frequency: str, period_type: str) -> bool:
+def frequency_matches(frequency: str, period_type: str) -> bool:
     normalized = (frequency or "").strip().lower()
     if period_type == ReportingPeriod.PeriodType.CUSTOM:
         return True
@@ -77,7 +77,7 @@ def schedule_period(period, user):
     created = 0
     existing = 0
     for assignment in assignments:
-        if not _frequency_matches(assignment.activity.frequency, period.period_type):
+        if not frequency_matches(assignment.activity.frequency, period.period_type):
             continue
         _, was_created = ActivityExecution.objects.get_or_create(
             activity=assignment.activity,

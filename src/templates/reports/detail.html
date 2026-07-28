@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.period.name }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading report-heading">
+    <div>
+      <p class="eyebrow">{{ report.get_report_type_display }} · versión {{ report.version }}</p>
+      <h1>{{ report.period.name }}</h1>
+      <p>{{ report.get_scope_display }}{% if report.subject_actor %} · {{ report.subject_actor.name }}{% endif %} · corte {{ report.cutoff_date|date:"d/m/Y" }}</p>
+    </div>
+    <div class="detail-status">
+      <span class="badge">Cobertura</span>
+      <strong>{{ report.coverage_percent|floatformat:1 }}%</strong>
+      <small>{{ report.excluded_total }} datos excluidos</small>
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <a class="button button--primary" href="{% url 'reports:export_xlsx' report.pk %}">Exportar XLSX</a>
+    <a class="button button--quiet" href="{% url 'reports:audit' report.pk %}">Abrir vista de auditoría</a>
+    <a class="back-link" href="{% url 'reports:dashboard' %}?ciclo={{ report.cycle_id }}">Volver a informes</a>
+  </div>
+
+  <section class="report-metrics report-metrics--detail">
+    <article><span>Actividades</span><strong>{{ payload.summary.activity_total }}</strong><small>{{ payload.summary.approved_activities }} aprobadas o cerradas</small></article>
+    <article><span>Avance medio</span><strong>{{ payload.summary.average_progress|floatformat:1 }}%</strong><small>{{ payload.summary.evidence_total }} evidencias vigentes</small></article>
+    <article><span>Indicadores</span><strong>{{ payload.summary.included_indicators }}/{{ payload.summary.indicator_total }}</strong><small>Incluidos con dato aprobado</small></article>
+    <article><span>Cobertura de indicadores</span><strong>{{ payload.summary.indicator_coverage_percent|floatformat:1 }}%</strong><small>Cero, sin dato y no aplica separados</small></article>
+  </section>
+
+  {% if payload.general_result %}
+    <section class="result-hero report-result">
+      <div>
+        <p class="eyebrow">Resultado general · versión {{ payload.general_result.version }}</p>
+        <strong>{% if payload.general_result.score_percent %}{{ payload.general_result.score_percent|floatformat:1 }}%{% else %}—{% endif %}</strong>
+        <span class="badge">{{ payload.general_result.publication_status_label }}</span>
+      </div>
+      <div class="result-hero__meta">
+        <div><span>Cobertura estratégica</span><b>{{ payload.general_result.coverage_percent|floatformat:1 }}%</b></div>
+        <div><span>Estado</span><b>{{ payload.general_result.performance_band_label|default:payload.general_result.performance_band }}</b></div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="catalog-heading"><div><p class="eyebrow">Ejecución</p><h2>Actividades del corte</h2></div><p>La aprobación se presenta separada del porcentaje reportado.</p></section>
+  <div class="table-shell">
+    <table>
+      <thead><tr><th>Actividad</th><th>Responsable</th><th>Estado</th><th>Avance</th><th>Evidencia</th><th></th></tr></thead>
+      <tbody>
+        {% for row in payload.activities %}
+          <tr>
+            <td><strong>{{ row.activity_code }}</strong><small>{{ row.activity }}</small></td>
+            <td>{{ row.responsible }}<small>{{ row.macroprocess }}</small></td>
+            <td><span class="badge badge--{{ row.status|lower }}">{{ row.status_label }}</span></td>
+            <td>{{ row.progress|floatformat:1 }}%</td>
+            <td>{{ row.evidence_count }} soporte{{ row.evidence_count|pluralize }}</td>
+            <td><a class="text-link" href="{% url 'planning:execution_detail' row.execution_id %}">Trazabilidad</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No existen actividades visibles en este corte.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="catalog-heading"><div><p class="eyebrow">Medición</p><h2>Indicadores del periodo</h2></div><p>Los registros excluidos muestran la razón y no se convierten en cero.</p></section>
+  <div class="table-shell report-table-last">
+    <table>
+      <thead><tr><th>Indicador</th><th>Dimensión</th><th>Resultado</th><th>Estado</th><th>Semáforo</th><th>Tratamiento</th></tr></thead>
+      <tbody>
+        {% for row in payload.indicators %}
+          <tr>
+            <td><strong>{{ row.indicator_code }}</strong><small>{{ row.indicator }}</small></td>
+            <td>{{ row.dimension }}</td>
+            <td>{% if row.result is not None %}{{ row.result|floatformat:2 }} {{ row.unit }}{% else %}{{ row.data_state_label }}{% endif %}</td>
+            <td>{{ row.status_label }}<small>Fórmula v{{ row.formula_version }}</small></td>
+            <td><span class="traffic traffic--{{ row.traffic_light|lower }}">{{ row.traffic_light_label|default:row.traffic_light }}</span></td>
+            <td>{% if row.included %}<span class="badge badge--approved">Incluido</span>{% else %}{{ row.exclusion_reason }}{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No hay indicadores de esta periodicidad.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="snapshot-seal">
+    <span>Huella de integridad SHA-256</span>
+    <code>{{ report.payload_sha256 }}</code>
+    <small>Generado por {{ report.created_by.display_name }} el {{ report.created_at|date:"d/m/Y H:i" }} · formato v{{ report.format_version }}</small>
+  </section>
+{% endblock %}

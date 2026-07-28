@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoría · {{ report.period.name }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Vista de auditoría · informe v{{ report.version }}</p>
+      <h1>De la fuente al resultado</h1>
+      <p>{{ report.period.name }} · corte {{ report.cutoff_date|date:"d/m/Y" }} · trazabilidad congelada en la instantánea.</p>
+    </div>
+    <a class="button button--quiet" href="{% url 'reports:detail' report.pk %}">Volver al informe</a>
+  </section>
+
+  <form method="get" class="audit-filter">
+    <label>Buscar
+      <input name="q" value="{{ query }}" placeholder="Requisito, actividad o responsable">
+    </label>
+    <label>Tipo de fuente
+      <select name="tipo">
+        <option value="">Todas</option>
+        {% for value, label in kinds %}
+          <option value="{{ value }}" {% if selected_kind == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button button--primary" type="submit">Filtrar trazabilidad</button>
+  </form>
+
+  <div class="audit-chain" aria-label="Cadena de trazabilidad">
+    <span>Fuente o requisito</span><b>→</b><span>Actividad</span><b>→</b><span>Responsable</span><b>→</b><span>Evidencia</span><b>→</b><span>Decisión</span><b>→</b><span>Resultado</span>
+  </div>
+
+  <div class="table-shell report-table-last">
+    <table>
+      <thead><tr><th>Fuente o requisito</th><th>Actividad</th><th>Responsable</th><th>Evidencia</th><th>Decisión</th><th>Resultado</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><span class="badge">{{ row.reference_kind_label }}</span><strong class="table-block">{{ row.reference_code }}</strong><small>{{ row.reference }}</small></td>
+            <td><strong>{{ row.activity_code }}</strong><small>{{ row.activity }}</small></td>
+            <td>{{ row.responsible }}<small>Avance {{ row.progress|floatformat:1 }}%</small></td>
+            <td>{{ row.evidence_count }} soporte{{ row.evidence_count|pluralize }}{% for hash in row.evidence_hashes %}<code class="hash-short">{{ hash|slice:":12" }}…</code>{% endfor %}</td>
+            <td><span class="badge badge--{{ row.status|lower }}">{{ row.status_label }}</span>{% if row.decision_date %}<small>{{ row.decision_date_label|default:row.decision_date }}</small>{% endif %}</td>
+            <td>
+              {% for result in row.indicator_results %}
+                <strong class="table-block">{{ result.code }}</strong>
+                <small>{% if result.result is not None %}{{ result.result|floatformat:2 }} {{ result.unit }}{% else %}Sin dato{% endif %} · {{ result.traffic_light_label }}</small>
+              {% empty %}
+                <span class="badge">Sin indicador directo</span>
+              {% endfor %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No hay relaciones que coincidan con el filtro.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

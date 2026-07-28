@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Generar informe · ALMA{% endblock %}
+
+{% block content %}
+  <section class="form-shell">
+    <div>
+      <p class="eyebrow">Instantánea reproducible</p>
+      <h1>Generar informe periódico</h1>
+      <p>El informe captura los datos disponibles hasta la fecha de corte y no puede modificarse después.</p>
+      <div class="formula-note">
+        <span>Regla de integridad</span>
+        <p>Una nueva generación crea otra versión; nunca reemplaza una versión previa.</p>
+      </div>
+    </div>
+    <form method="post" class="stack-form">
+      {% csrf_token %}
+      {% if cycle %}<input type="hidden" name="cycle_context" value="{{ cycle.pk }}">{% endif %}
+      {{ form.as_p }}
+      <button class="button button--primary" type="submit">Generar y sellar informe</button>
+      <a class="back-link" href="{% url 'reports:dashboard' %}{% if cycle %}?ciclo={{ cycle.pk }}{% endif %}">Cancelar</a>
+    </form>
+  </section>
+{% endblock %}

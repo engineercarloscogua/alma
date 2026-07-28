@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Tableros e informes · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Fase 5 · Lectura ejecutiva</p>
+      <h1>Tableros e informes</h1>
+      <p>Gestión por vigencia, cobertura y cortes reproducibles para dirección y auditoría.</p>
+    </div>
+    {% if cycle %}
+      <div class="heading-actions">
+        <form method="get" class="cycle-picker">
+          <label>Vigencia
+            <select name="ciclo" onchange="this.form.submit()">
+              {% for item in cycles %}
+                <option value="{{ item.pk }}" {% if item.pk == cycle.pk %}selected{% endif %}>{{ item.year }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </form>
+        <a class="button button--primary" href="{% url 'reports:generate' %}?ciclo={{ cycle.pk }}">Generar informe</a>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if not cycle %}
+    <div class="empty-state"><h2>No existen vigencias configuradas</h2></div>
+  {% else %}
+    <section class="report-metrics" aria-label="Resumen de gestión">
+      <article><span>Actividades</span><strong>{{ metrics.execution_total }}</strong><small>{{ metrics.approved_total }} aprobadas o cerradas</small></article>
+      <article><span>Avance medio</span><strong>{{ metrics.average_progress|floatformat:1 }}%</strong><small>Sobre seguimientos visibles</small></article>
+      <article><span>Vencidas</span><strong>{{ metrics.overdue_total }}</strong><small>Sin aprobación o cierre</small></article>
+      <article><span>Mediciones</span><strong>{{ metrics.approved_measurements }}/{{ metrics.measurement_total }}</strong><small>Con dato aprobado</small></article>
+      <article class="report-metrics__featured">
+        <span>Resultado general</span>
+        <strong>{% if metrics.general_result and metrics.general_result.score is not None %}{{ metrics.general_result.score_percent|floatformat:1 }}%{% else %}—{% endif %}</strong>
+        <small>{% if metrics.general_result %}Cobertura {{ metrics.general_result.coverage_percent|floatformat:1 }}% · v{{ metrics.general_result.version }}{% else %}Sin cálculo disponible{% endif %}</small>
+      </article>
+    </section>
+
+    {% if can_manage and metrics.people %}
+      <section class="catalog-heading">
+        <div><p class="eyebrow">Equipo</p><h2>Lectura por responsable</h2></div>
+        <p>El promedio no reemplaza la revisión de evidencias ni la decisión de aprobación.</p>
+      </section>
+      <div class="people-grid">
+        {% for row in metrics.people %}
+          <article>
+            <span>{{ row.responsible_actor__name }}</span>
+            <strong>{{ row.average|floatformat:1 }}%</strong>
+            <small>{{ row.total }} actividades programadas</small>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <section class="catalog-heading">
+      <div><p class="eyebrow">Histórico sellado</p><h2>Informes generados</h2></div>
+      <p>Cada versión conserva fecha de corte, exclusiones, fórmula vigente y huella SHA-256.</p>
+    </section>
+    <div class="table-shell">
+      <table>
+        <thead><tr><th>Informe</th><th>Alcance</th><th>Corte</th><th>Cobertura</th><th>Versión</th><th></th></tr></thead>
+        <tbody>
+          {% for report in reports %}
+            <tr>
+              <td><strong>{{ report.get_report_type_display }}</strong><small>{{ report.period.name }}</small></td>
+              <td>{{ report.get_scope_display }}{% if report.subject_actor %}<small>{{ report.subject_actor.name }}</small>{% endif %}</td>
+              <td>{{ report.cutoff_date|date:"d/m/Y" }}<small>Generado {{ report.created_at|date:"d/m/Y H:i" }}</small></td>
+              <td>{{ report.coverage_percent|floatformat:1 }}%<small>{{ report.excluded_total }} datos excluidos</small></td>
+              <td>v{{ report.version }}<small>Formato v{{ report.format_version }}</small></td>
+              <td><a class="text-link" href="{% url 'reports:detail' report.pk %}">Abrir</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">Todavía no existen informes sellados para esta vigencia.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
