@@ -21,12 +21,13 @@ from apps.planning.services import (
     clone_management_cycle,
     configure_plan_item,
     create_activity_in_plan,
+    create_management_cycle_from_catalog,
     cycle_readiness_issues,
     reassign_plan_item,
     schedule_period,
     set_plan_item_inclusion,
 )
-from apps.responsibilities.models import ResponsibilityActivity
+from apps.responsibilities.models import ResponsibilityActivity, ResponsibilityAssignment
 
 
 @pytest.fixture
@@ -171,6 +172,48 @@ def test_clone_copies_structure_without_dates_or_results(annual_plan_data):
         == 1
     )
     assert annual_plan_data["source_execution"].progress_percentage == Decimal("45")
+
+
+@pytest.mark.django_db
+def test_evaluated_user_can_preview_pending_delivery_without_creating_results(
+    client,
+    annual_plan_data,
+):
+    target = clone_management_cycle(
+        annual_plan_data["source_cycle"],
+        target_year=2027,
+        name="Gestión TH 2027",
+        user=annual_plan_data["head"],
+    )
+    cloned_plan = target.activity_plans.get()
+
+    client.force_login(annual_plan_data["worker"].user)
+    dashboard = client.get(reverse("planning:dashboard"))
+    dashboard_content = dashboard.content.decode()
+    assert dashboard.status_code == 200
+    assert "1 actividades asignadas están en preparación" in dashboard_content
+    assert "Ver cómo reportaré" in dashboard_content
+
+    preview_url = reverse(
+        "planning:plan_item_submission_preview",
+        kwargs={"pk": cloned_plan.pk},
+    )
+    preview = client.get(preview_url)
+    preview_content = preview.content.decode()
+    assert preview.status_code == 200
+    assert "Así responderá el profesional" in preview_content
+    assert "Archivo físico digitalizado" in preview_content
+    assert "Enviar a revisión" in preview_content
+    assert "disabled" in preview_content
+    assert ActivityExecution.objects.filter(period__cycle=target).count() == 0
+
+    client.force_login(annual_plan_data["outsider"])
+    assert client.get(preview_url).status_code == 403
+
+    client.force_login(annual_plan_data["head"])
+    head_preview = client.get(preview_url)
+    assert head_preview.status_code == 200
+    assert "Vista previa del rol evaluado" in head_preview.content.decode()
 
 
 @pytest.mark.django_db
@@ -408,3 +451,48 @@ def test_head_can_add_a_new_activity_to_a_draft_plan(annual_plan_data):
     assert plan_item.activity.code == "TH-PLAN-NUEVA"
     assert plan_item.activity.effective_year == 2026
     assert plan_item.changes.get().action == AnnualPlanChange.Action.CREATED
+
+
+@pytest.mark.django_db
+def test_catalog_creates_an_audited_draft_plan_without_results(annual_plan_data):
+    activity = ResponsibilityActivity.objects.create(
+        code="TH-CATALOG-2028",
+        effective_year=2028,
+        macroprocess=annual_plan_data["macroprocess"],
+        description="Actividad proveniente del catálogo validado",
+        frequency="Mensual",
+        evidence_minimum="Informe mensual",
+        information_classification=ResponsibilityActivity.InformationClassification.INTERNAL,
+        supervision_control="Revisión de jefatura",
+        source_status="Preparación",
+        source_row_number=3,
+        source_payload={},
+    )
+    ResponsibilityAssignment.objects.create(
+        activity=activity,
+        actor=annual_plan_data["worker"],
+        role=ResponsibilityAssignment.Role.RESPONSIBLE,
+        effective_year=2028,
+        source_label=annual_plan_data["worker"].name,
+        is_primary=True,
+    )
+
+    cycle, summary = create_management_cycle_from_catalog(
+        year=2028,
+        name="Gestión TH 2028",
+        user=annual_plan_data["head"],
+    )
+
+    assert cycle.status == ManagementCycle.Status.DRAFT
+    assert cycle.start_date is None
+    assert summary == {
+        "activities": 1,
+        "periods": 20,
+        "co_responsible_activities": 0,
+    }
+    plan_item = cycle.activity_plans.get()
+    assert plan_item.responsible_actor == annual_plan_data["worker"]
+    assert plan_item.execution_frequency == AnnualActivityPlan.ExecutionFrequency.MONTHLY
+    assert plan_item.planned_start_date is None
+    assert plan_item.changes.get().action == AnnualPlanChange.Action.CREATED
+    assert ActivityExecution.objects.filter(period__cycle=cycle).count() == 0

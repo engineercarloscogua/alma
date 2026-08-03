@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Count
+from django.db.models import Case, IntegerField, Value, When
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -39,11 +39,30 @@ def dashboard(request):
             "indicators/dashboard.html",
             {"cycles": cycles, "cycle": None, "rows": []},
         )
-    versions = list(
+    candidates = (
         indicator_versions_for(request.user, year=cycle.year)
-        .filter(status=IndicatorVersion.Status.ACTIVE)
-        .order_by("indicator__dimension__position", "indicator__code")
+        .filter(status__in=(IndicatorVersion.Status.ACTIVE, IndicatorVersion.Status.DRAFT))
+        .annotate(
+            status_priority=Case(
+                When(status=IndicatorVersion.Status.ACTIVE, then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by(
+            "indicator__dimension__position",
+            "indicator__code",
+            "status_priority",
+            "-version",
+        )
     )
+    versions = []
+    seen_indicators = set()
+    for version in candidates:
+        if version.indicator_id in seen_indicators:
+            continue
+        seen_indicators.add(version.indicator_id)
+        versions.append(version)
     rows = []
     for version in versions:
         measurement = (
@@ -58,13 +77,8 @@ def dashboard(request):
         "dimension_results__dimension"
     ).first()
     counts = {
-        row["level"]: row["total"]
-        for row in Indicator.objects.filter(
-            versions__effective_year=cycle.year,
-            versions__status=IndicatorVersion.Status.ACTIVE,
-        )
-        .values("level")
-        .annotate(total=Count("id", distinct=True))
+        level: sum(version.indicator.level == level for version in versions)
+        for level in Indicator.Level.values
     }
     return render(
         request,
@@ -78,6 +92,8 @@ def dashboard(request):
             "operational_count": counts.get(Indicator.Level.OPERATIONAL, 0),
             "diagnostic_count": counts.get(Indicator.Level.DIAGNOSTIC, 0),
             "is_head": is_th_head(request.user),
+            "can_calculate": is_th_head(request.user)
+            and any(version.status == IndicatorVersion.Status.ACTIVE for version in versions),
         },
     )
 

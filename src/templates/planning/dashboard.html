@@ -5,14 +5,86 @@
 {% block content %}
   <section class="page-heading">
     <div>
-      <p class="eyebrow">{% if is_head %}Vista de jefatura{% else %}Mi gestión{% endif %}</p>
-      <h1>Seguimiento de actividades</h1>
-      <p>Avances, evidencias y decisiones con trazabilidad por periodo.</p>
+      {% if is_head %}
+        <p class="eyebrow">Jefatura de Talento Humano · Rol evaluador</p>
+        <h1>Panel de evaluación y control</h1>
+        <p>Supervise entregas, revise evidencias y tome decisiones con trazabilidad.</p>
+      {% else %}
+        <p class="eyebrow">Personal de Talento Humano · Rol evaluado</p>
+        <h1>Mis actividades y entregas</h1>
+        <p>Reporte avances, aporte evidencias y atienda las observaciones de la jefatura.</p>
+      {% endif %}
     </div>
     {% if can_plan %}
       <a class="button button--primary" href="{% url 'planning:cycle_list' %}">Gestionar planeación</a>
     {% endif %}
   </section>
+
+  <section class="role-workspace role-workspace--{% if is_head %}evaluator{% else %}evaluated{% endif %}">
+    <div class="role-workspace__mark" aria-hidden="true">{% if is_head %}E{% else %}R{% endif %}</div>
+    <div>
+      <strong>{% if is_head %}Su función es evaluar{% else %}Su función es demostrar el cumplimiento{% endif %}</strong>
+      <p>
+        {% if is_head %}
+          Asigne y reprograme responsabilidades, verifique avances y soportes,
+          apruebe, devuelva o rechace, y consolide los resultados de la oficina.
+        {% else %}
+          Ejecute únicamente sus responsabilidades, registre el avance real,
+          cargue los soportes y envíe cada entrega para revisión.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
+  {% if not is_head and pending_plan_count %}
+    <section class="preparation-notice">
+      <div>
+        <p class="eyebrow">Antes del inicio de la medición</p>
+        <h2>{{ pending_plan_count }} actividades asignadas están en preparación</h2>
+        <p>
+          Puede revisarlas desde ahora. Los formularios de avance y evidencia se
+          habilitarán cuando la jefatura complete las fechas, active el ciclo y
+          programe el periodo correspondiente.
+        </p>
+      </div>
+    </section>
+
+    <div class="table-shell pending-plan-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Actividad asignada</th>
+            <th>Vigencia</th>
+            <th>Ejecución</th>
+            <th>Programación</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in pending_plan_items %}
+            <tr>
+              <td>
+                <strong>{{ item.activity.code }}</strong>
+                <small>{{ item.activity.description|truncatechars:170 }}</small>
+                <small>{{ item.activity.macroprocess.name }}</small>
+              </td>
+              <td>{{ item.cycle.year }}</td>
+              <td>{{ item.get_execution_frequency_display }}</td>
+              <td><span class="badge badge--warning">Pendiente de activación</span></td>
+              <td>
+                <a class="text-link" href="{% url 'planning:plan_item_submission_preview' item.pk %}">
+                  Ver cómo reportaré
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if pending_plan_count > 20 %}
+      <p class="table-note">Se muestran las primeras 20 actividades asignadas.</p>
+    {% endif %}
+  {% endif %}
 
   <section class="metric-grid" aria-label="Resumen por estado">
     {% for item in status_summary %}
@@ -50,8 +122,8 @@
     <table>
       <thead>
         <tr>
-          <th>Actividad</th>
-          <th>Responsable</th>
+          <th>{% if is_head %}Actividad evaluada{% else %}Mi actividad{% endif %}</th>
+          {% if is_head %}<th>Persona evaluada</th>{% endif %}
           <th>Periodo</th>
           <th>Avance</th>
           <th>Estado</th>
@@ -62,14 +134,18 @@
         {% for execution in page %}
           <tr>
             <td><strong>{{ execution.activity.code }}</strong><small>{{ execution.activity.description }}</small></td>
-            <td>{{ execution.responsible_actor.name }}</td>
+            {% if is_head %}<td>{{ execution.responsible_actor.name }}</td>{% endif %}
             <td>{{ execution.period.name }}<small>Vence {{ execution.period.due_date|date:"d/m/Y" }}</small></td>
             <td>{{ execution.progress_percentage }}%</td>
             <td><span class="badge badge--{{ execution.status|lower }}">{{ execution.get_status_display }}</span></td>
-            <td><a class="text-link" href="{% url 'planning:execution_detail' execution.pk %}">Abrir</a></td>
+            <td>
+              <a class="text-link" href="{% url 'planning:execution_detail' execution.pk %}">
+                {% if is_head %}Evaluar / supervisar{% else %}Reportar / consultar{% endif %}
+              </a>
+            </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6" class="empty">No hay seguimientos que coincidan con la consulta.</td></tr>
+          <tr><td colspan="{% if is_head %}6{% else %}5{% endif %}" class="empty">No hay seguimientos que coincidan con la consulta.</td></tr>
         {% endfor %}
       </tbody>
     </table>

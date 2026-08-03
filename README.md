@@ -14,6 +14,9 @@ corpus autorizado, con permisos por objeto, citas verificables, registro de
 consumo y una pasarela intercambiable de proveedores. La fase 7A agrega planes
 anuales por vigencia, clonación controlada, fechas pendientes, aplicabilidad,
 frecuencias separadas y reasignaciones auditables sin alterar el historial.
+La versión 0.7.1 añade una vista paginada y filtrable de la matriz, detalle RACI
+y trazabilidad por actividad, revisión de fichas de indicadores en borrador y
+creación auditable del plan inicial desde el catálogo importado.
 La siguiente fase construirá el tablero ejecutivo gráfico; después se realizará
 el despliegue de la demo y el endurecimiento.
 
@@ -51,6 +54,7 @@ Después de crear un superusuario, la interfaz funcional está disponible en:
 
 - `/cuenta/login/`: acceso;
 - `/panel/`: seguimientos propios o vista consolidada de jefatura;
+- `/responsabilidades/`: matriz, responsables RACI y cobertura de cumplimiento;
 - `/planeacion/`: ciclos, planes anuales clonables, periodos y seguimientos;
 - `/indicadores/`: fichas, mediciones, semáforos y resultado general;
 - `/informes/`: tableros, informes versionados, auditoría y exportación XLSX;
@@ -83,6 +87,20 @@ Después de revisar el reporte, la confirmación explícita es:
 La importación es idempotente para actividades, fuentes, responsables y
 asignaciones. Cada ejecución confirmada conserva su propio registro de
 auditoría e incidencias.
+
+Una vez revisada la carga, el plan inicial se simula y se crea en borrador con:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py bootstrap_annual_plan `
+  --year 2026 `
+  --username USUARIO_JEFATURA `
+  --name "Gestión TH 2026"
+```
+
+El comando no guarda cambios sin `--commit`. Conserva las corresponsabilidades
+en la matriz, elige el responsable R principal para el plan, crea periodos sin
+fechas y registra cada incorporación en la bitácora; no crea avances,
+evidencias, mediciones ni resultados.
 
 ## Importación de indicadores
 

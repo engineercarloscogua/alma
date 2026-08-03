@@ -158,6 +158,119 @@ def _record_plan_change(
     )
 
 
+@transaction.atomic
+def create_management_cycle_from_catalog(
+    *,
+    year: int,
+    name: str,
+    user,
+) -> tuple[ManagementCycle, dict[str, int]]:
+    if not can_manage_planning(user):
+        raise PermissionDenied("No tiene permiso para crear el plan desde el catálogo.")
+    if not 2000 <= year <= 2100:
+        raise ValidationError("La vigencia debe estar entre 2000 y 2100.")
+    if ManagementCycle.objects.filter(year=year).exists():
+        raise ValidationError("Ya existe un ciclo para la vigencia indicada.")
+
+    activities = list(
+        ResponsibilityActivity.objects.filter(effective_year=year)
+        .exclude(lifecycle_status=ResponsibilityActivity.LifecycleStatus.RETIRED)
+        .order_by("code")
+    )
+    if not activities:
+        raise ValidationError("No existen actividades importadas para la vigencia.")
+
+    assignments = (
+        ResponsibilityAssignment.objects.filter(
+            activity__in=activities,
+            effective_year=year,
+            role=ResponsibilityAssignment.Role.RESPONSIBLE,
+            actor__is_active=True,
+        )
+        .exclude(status=ResponsibilityAssignment.Status.CLOSED)
+        .select_related("activity", "actor")
+        .order_by("activity__code", "-is_primary", "position", "actor__name")
+    )
+    responsibles_by_activity = {}
+    responsible_counts = {}
+    for assignment in assignments:
+        responsible_counts[assignment.activity_id] = (
+            responsible_counts.get(assignment.activity_id, 0) + 1
+        )
+        responsibles_by_activity.setdefault(assignment.activity_id, assignment.actor)
+
+    missing_codes = [
+        activity.code for activity in activities if activity.pk not in responsibles_by_activity
+    ]
+    if missing_codes:
+        preview = ", ".join(missing_codes[:10])
+        raise ValidationError(
+            f"Existen {len(missing_codes)} actividades sin responsable R: {preview}."
+        )
+
+    cycle = ManagementCycle.objects.create(
+        year=year,
+        name=name.strip() or f"Gestión TH {year}",
+        status=ManagementCycle.Status.DRAFT,
+        created_by=user,
+    )
+    period_templates = [
+        (ReportingPeriod.PeriodType.MONTHLY, index, f"Mes {index} · {year}")
+        for index in range(1, 13)
+    ]
+    period_templates += [
+        (ReportingPeriod.PeriodType.QUARTERLY, index, f"Trimestre {index} · {year}")
+        for index in range(1, 5)
+    ]
+    period_templates += [
+        (ReportingPeriod.PeriodType.SEMIANNUAL, index, f"Semestre {index} · {year}")
+        for index in range(1, 3)
+    ]
+    period_templates += [
+        (ReportingPeriod.PeriodType.ANNUAL, 1, f"Anual · {year}"),
+        (ReportingPeriod.PeriodType.CUSTOM, 1, f"Hitos y eventos · {year}"),
+    ]
+    ReportingPeriod.objects.bulk_create(
+        [
+            ReportingPeriod(
+                cycle=cycle,
+                period_type=period_type,
+                sequence=sequence,
+                name=period_name,
+                status=ReportingPeriod.Status.DRAFT,
+            )
+            for period_type, sequence, period_name in period_templates
+        ]
+    )
+
+    reason = (
+        f"Carga inicial del plan {year} desde la matriz institucional validada; "
+        "fechas pendientes de concertación."
+    )
+    for activity in activities:
+        plan_item = AnnualActivityPlan.objects.create(
+            cycle=cycle,
+            activity=activity,
+            responsible_actor=responsibles_by_activity[activity.pk],
+            execution_frequency=infer_execution_frequency(activity.frequency),
+            monitoring_frequency=infer_monitoring_frequency(activity.frequency),
+            change_reason=reason,
+            created_by=user,
+            updated_by=user,
+        )
+        _record_plan_change(
+            plan_item,
+            user,
+            action=AnnualPlanChange.Action.CREATED,
+            reason=reason,
+        )
+    return cycle, {
+        "activities": len(activities),
+        "periods": len(period_templates),
+        "co_responsible_activities": sum(count > 1 for count in responsible_counts.values()),
+    }
+
+
 def cycle_readiness_issues(cycle: ManagementCycle) -> list[str]:
     issues = []
     try:

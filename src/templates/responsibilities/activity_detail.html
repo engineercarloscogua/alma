@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ activity.code }} · Responsabilidades · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading responsibility-detail-heading">
+    <div>
+      <p class="eyebrow">Responsabilidad {{ activity.effective_year }} · {{ activity.macroprocess.name }}</p>
+      <h1>{{ activity.code }}</h1>
+      <p>{{ activity.description }}</p>
+    </div>
+    <div class="detail-status">
+      <span class="badge">{{ activity.get_lifecycle_status_display }}</span>
+      <strong>{{ activity.frequency|default:"—" }}</strong>
+      <small>Frecuencia de origen</small>
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <a class="button button--quiet" href="{% url 'responsibilities:catalog' %}?anio={{ activity.effective_year }}">Volver a la matriz</a>
+  </div>
+
+  {% if personal_view %}
+    <section class="activity-targets" aria-label="Participación personal">
+      <div>
+        <p class="eyebrow">Por qué puede consultar esta actividad</p>
+        <h2>Su participación asignada</h2>
+      </div>
+      <div class="target-badges target-badges--large">
+        {% for assignment in viewer_assignments %}
+          <span class="target-badge target-badge--function">{{ assignment.role }} · {{ assignment.get_role_display }}</span>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="activity-targets" aria-label="Objetivos de cumplimiento">
+    <div>
+      <p class="eyebrow">Esta actividad apunta a</p>
+      <h2>Cobertura institucional identificada</h2>
+    </div>
+    <div class="target-badges target-badges--large">
+      {% for target in coverage_targets %}
+        <span class="target-badge target-badge--{{ target.css }}">{{ target.label }}</span>
+      {% empty %}
+        <span class="badge badge--warning">Clasificación pendiente</span>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="responsibility-detail-grid">
+    <section class="panel-card">
+      <p class="eyebrow">Asignación institucional</p>
+      <h2>Responsables y participación RACI</h2>
+      <div class="raci-grid">
+        {% for group in assignments_by_role %}
+          <article>
+            <span class="raci-code">{{ group.code }}</span>
+            <div>
+              <strong>{{ group.label }}</strong>
+              {% for assignment in group.items %}
+                <p>{{ assignment.actor.name }}<small>{{ assignment.actor.get_relationship_display }} · {{ assignment.get_status_display }}</small></p>
+              {% empty %}
+                <p class="empty-inline">Sin asignación</p>
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel-card technical-sheet">
+        <p class="eyebrow">Cómo se controla</p>
+        <h2>Medición y evidencia</h2>
+        <dl>
+          <div><dt>Evidencia mínima</dt><dd>{{ activity.evidence_minimum|default:"Pendiente de definir" }}</dd></div>
+          <div><dt>Supervisión</dt><dd>{{ activity.supervision_control }}</dd></div>
+          <div><dt>Clasificación</dt><dd>{{ activity.get_information_classification_display }}</dd></div>
+          <div><dt>Estado fuente</dt><dd>{{ activity.source_status }}</dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+
+  <section class="catalog-heading">
+    <div>
+      <p class="eyebrow">Trazabilidad del cumplimiento</p>
+      <h2>Fuentes, políticas y requerimientos relacionados</h2>
+    </div>
+    <p>Estas relaciones explican qué cumple la actividad ante la gestión interna y una auditoría.</p>
+  </section>
+
+  <div class="reference-grid">
+    {% if activity.origin_requirement %}
+      <article class="panel-card">
+        <span class="badge">Requisito de origen</span>
+        <h3>{{ activity.origin_requirement.code }}</h3>
+        <p>{{ activity.origin_requirement.description }}</p>
+        <small>{{ activity.origin_requirement.get_kind_display }} · {{ activity.origin_requirement.document.title }}</small>
+      </article>
+    {% endif %}
+    {% for group in references_by_kind %}
+      <article class="panel-card">
+        <span class="badge">{{ group.label }}</span>
+        <ul>
+          {% for link in group.items %}
+            <li>
+              {% if link.reference.code %}<strong>{{ link.reference.code }}</strong>{% endif %}
+              {{ link.reference.name }}
+            </li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% empty %}
+      {% if not activity.origin_requirement %}
+        <p class="empty">La actividad no tiene relaciones de cobertura registradas.</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if activity.observations %}
+    <section class="formula-note">
+      <span>Observaciones de la matriz</span>
+      <p>{{ activity.observations }}</p>
+    </section>
+  {% endif %}
+{% endblock %}

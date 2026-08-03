@@ -33,6 +33,8 @@
       <h2 id="context-help-title">
         {% if request.resolver_match.namespace == "planning" %}
           Planeación y seguimiento
+        {% elif request.resolver_match.namespace == "responsibilities" %}
+          Matriz de responsabilidades
         {% elif request.resolver_match.namespace == "indicators" %}
           Indicadores de gestión
         {% elif request.resolver_match.namespace == "reports" %}
@@ -80,6 +82,28 @@
           <li><span>1</span><div><strong>Filtre la información</strong><p>Combine búsqueda, estado y año.</p></div></li>
           <li><span>2</span><div><strong>Abra una actividad</strong><p>Consulte avances, evidencias y decisiones.</p></div></li>
           <li><span>3</span><div><strong>Actúe según su rol</strong><p>Reporte avances o revise lo enviado a jefatura.</p></div></li>
+        </ol>
+      {% endif %}
+    {% elif request.resolver_match.namespace == "responsibilities" %}
+      {% if request.resolver_match.url_name == "activity_detail" %}
+        <p>
+          Este detalle reúne la asignación RACI, el control esperado y todas
+          las fuentes que cubre una actividad sin duplicarla.
+        </p>
+        <ol class="help-steps">
+          <li><span>1</span><div><strong>Revise quién participa</strong><p>R ejecuta, C apoya y A aprueba o responde institucionalmente.</p></div></li>
+          <li><span>2</span><div><strong>Verifique cómo se controla</strong><p>Consulte frecuencia, evidencia mínima y supervisión.</p></div></li>
+          <li><span>3</span><div><strong>Siga la cobertura</strong><p>Identifique políticas, funciones, procedimientos y requerimientos relacionados.</p></div></li>
+        </ol>
+      {% else %}
+        <p>
+          Explore la matriz consolidada por vigencia. Los filtros permiten
+          ubicar rápidamente actividades, personas, roles y macroprocesos.
+        </p>
+        <ol class="help-steps">
+          <li><span>1</span><div><strong>Combine filtros</strong><p>Busque por persona y limite por rol RACI o macroproceso.</p></div></li>
+          <li><span>2</span><div><strong>Abra una actividad</strong><p>Consulte sus fuentes y controles sin perder trazabilidad.</p></div></li>
+          <li><span>3</span><div><strong>Planee la vigencia</strong><p>La matriz define el catálogo; el plan anual determina qué aplica y cuándo.</p></div></li>
         </ol>
       {% endif %}
     {% elif request.resolver_match.namespace == "indicators" %}

@@ -5,7 +5,9 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.identity.permissions import can_manage_planning, is_th_head
+from apps.identity.permissions import can_manage_planning, is_th_head, user_actor
+from apps.responsibilities.models import ResponsibilityActivity
+from apps.responsibilities.services import duplicate_activity_metadata
 
 from .forms import (
     AnnualPlanItemForm,
@@ -35,6 +37,7 @@ from .services import (
 
 @login_required
 def dashboard(request):
+    can_plan = can_manage_planning(request.user)
     executions = execution_queryset_for(request.user)
     selected_status = request.GET.get("estado", "")
     selected_year = request.GET.get("anio", "")
@@ -58,6 +61,20 @@ def dashboard(request):
         {"value": value, "label": label, "count": status_counts.get(value, 0)}
         for value, label in ActivityExecution.Status.choices
     ]
+    pending_plan_items = AnnualActivityPlan.objects.none()
+    if not can_plan:
+        actor = user_actor(request.user)
+        if actor and actor.is_active:
+            pending_plan_items = (
+                AnnualActivityPlan.objects.filter(
+                    responsible_actor=actor,
+                    inclusion_status=AnnualActivityPlan.InclusionStatus.INCLUDED,
+                    cycle__status=ManagementCycle.Status.DRAFT,
+                )
+                .select_related("cycle", "activity__macroprocess")
+                .order_by("-cycle__year", "activity__code")
+            )
+    pending_plan_count = pending_plan_items.count()
     page = Paginator(executions, 20).get_page(request.GET.get("page"))
     return render(
         request,
@@ -70,8 +87,10 @@ def dashboard(request):
             "selected_status": selected_status,
             "selected_year": selected_year,
             "query": query,
-            "can_plan": can_manage_planning(request.user),
+            "can_plan": can_plan,
             "is_head": is_th_head(request.user),
+            "pending_plan_items": pending_plan_items[:20],
+            "pending_plan_count": pending_plan_count,
         },
     )
 
@@ -177,15 +196,28 @@ def annual_plan_detail(request, pk):
     included_count = items.filter(
         inclusion_status=AnnualActivityPlan.InclusionStatus.INCLUDED
     ).count()
+    total_count = items.count()
+    readiness_issues = cycle_readiness_issues(cycle)
+    _, duplicate_group_count, duplicate_row_count = duplicate_activity_metadata(
+        ResponsibilityActivity.objects.filter(annual_plans__cycle=cycle)
+        .only("id", "description")
+        .distinct()
+    )
+    page = Paginator(items, 25).get_page(request.GET.get("page"))
     return render(
         request,
         "planning/annual_plan_detail.html",
         {
             "cycle": cycle,
-            "items": items,
+            "items": page,
+            "page": page,
             "included_count": included_count,
-            "excluded_count": items.count() - included_count,
-            "readiness_issues": cycle_readiness_issues(cycle),
+            "excluded_count": total_count - included_count,
+            "readiness_issues": readiness_issues,
+            "readiness_preview": readiness_issues[:20],
+            "readiness_remaining": max(len(readiness_issues) - 20, 0),
+            "duplicate_group_count": duplicate_group_count,
+            "duplicate_row_count": duplicate_row_count,
             "is_draft": cycle.status == ManagementCycle.Status.DRAFT,
         },
     )
@@ -369,6 +401,44 @@ def plan_item_history(request, pk):
         request,
         "planning/plan_item_history.html",
         {"plan_item": plan_item, "changes": changes},
+    )
+
+
+@login_required
+def plan_item_submission_preview(request, pk):
+    plan_item = get_object_or_404(
+        AnnualActivityPlan.objects.select_related(
+            "cycle",
+            "activity__macroprocess",
+            "responsible_actor",
+        ),
+        pk=pk,
+    )
+    can_manage = can_manage_planning(request.user)
+    actor = user_actor(request.user)
+    if not can_manage and (
+        actor is None or not actor.is_active or actor.pk != plan_item.responsible_actor_id
+    ):
+        raise PermissionDenied
+
+    executions = (
+        ActivityExecution.objects.filter(
+            activity=plan_item.activity,
+            period__cycle=plan_item.cycle,
+            responsible_actor=plan_item.responsible_actor,
+        )
+        .select_related("period")
+        .order_by("period__start_date", "period__sequence")
+    )
+    return render(
+        request,
+        "planning/submission_preview.html",
+        {
+            "plan_item": plan_item,
+            "executions": executions,
+            "can_manage": can_manage,
+            "is_operational": executions.exists(),
+        },
     )
 
 

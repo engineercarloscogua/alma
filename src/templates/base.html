@@ -31,10 +31,17 @@
         </button>
         <nav id="main-navigation" aria-label="Navegación principal">
           {% if user.is_authenticated %}
+            <span class="role-pill role-pill--{{ alma_role_mode }}">
+              {{ alma_role_label }}
+            </span>
             <a
               href="{% url 'planning:dashboard' %}"
               {% if request.resolver_match.namespace == "planning" %}class="is-active" aria-current="page"{% endif %}
-            >Panel</a>
+            >{% if alma_is_evaluator %}Panel evaluador{% elif alma_is_evaluated %}Mis seguimientos{% else %}Panel{% endif %}</a>
+            <a
+              href="{% url 'responsibilities:catalog' %}"
+              {% if request.resolver_match.namespace == "responsibilities" %}class="is-active" aria-current="page"{% endif %}
+            >{% if alma_is_evaluator %}Matriz y asignaciones{% elif alma_is_evaluated %}Mis responsabilidades{% else %}Responsabilidades{% endif %}</a>
             <a
               href="{% url 'indicators:dashboard' %}"
               {% if request.resolver_match.namespace == "indicators" %}class="is-active" aria-current="page"{% endif %}

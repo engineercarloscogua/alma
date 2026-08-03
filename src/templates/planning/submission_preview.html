@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Vista de entrega · {{ plan_item.activity.code }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="detail-heading">
+    <div>
+      <a class="back-link" href="javascript:history.back()">← Volver</a>
+      <p class="eyebrow">
+        {% if can_manage %}Vista previa del rol evaluado{% else %}Mi futura entrega{% endif %}
+        · {{ plan_item.cycle.year }}
+      </p>
+      <h1>{{ plan_item.activity.code }}</h1>
+      <p>{{ plan_item.activity.description }}</p>
+    </div>
+    <div class="detail-status">
+      {% if is_operational %}
+        <span class="badge badge--approved">Seguimientos disponibles</span>
+      {% else %}
+        <span class="badge badge--warning">Pendiente de programación</span>
+      {% endif %}
+      <strong>{{ plan_item.responsible_actor.name|default:"Sin responsable" }}</strong>
+      <small>Persona evaluada</small>
+    </div>
+  </section>
+
+  {% if is_operational %}
+    <section class="preparation-notice preparation-notice--ready">
+      <div>
+        <p class="eyebrow">Flujo habilitado</p>
+        <h2>Abra el periodo que necesita reportar</h2>
+        <p>En el seguimiento real podrá registrar avances y adjuntar evidencias.</p>
+      </div>
+      <div class="button-row">
+        {% for execution in executions %}
+          <a class="button button--primary" href="{% url 'planning:execution_detail' execution.pk %}">
+            {{ execution.period.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <section class="preparation-notice">
+      <div>
+        <p class="eyebrow">Vista informativa</p>
+        <h2>Así responderá el profesional</h2>
+        <p>
+          Estos controles están deshabilitados porque todavía no existen fechas
+          ni seguimientos. No se guardará información desde esta vista.
+        </p>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="submission-preview-grid">
+    <section class="panel-card">
+      <p class="eyebrow">Paso 1 · Reportar el avance</p>
+      <h2>Respuesta sobre la actividad</h2>
+      <form class="stack-form preview-form" aria-label="Vista previa del formulario de avance">
+        <label>Porcentaje de avance
+          <input type="number" min="0" max="100" placeholder="0 a 100" disabled>
+        </label>
+        <label>Resumen de lo realizado
+          <textarea rows="5" placeholder="Describa resultados concretos y verificables" disabled></textarea>
+        </label>
+        <label>Riesgos o dificultades
+          <textarea rows="3" placeholder="Indique obstáculos, retrasos o dependencias" disabled></textarea>
+        </label>
+        <label>Próximos pasos
+          <textarea rows="3" placeholder="Explique qué continuará realizando" disabled></textarea>
+        </label>
+      </form>
+    </section>
+
+    <section class="panel-card">
+      <p class="eyebrow">Paso 2 · Aportar el soporte</p>
+      <h2>Evidencia física o enlace</h2>
+      <form class="stack-form preview-form" aria-label="Vista previa del formulario de evidencia">
+        <label>Título de la evidencia
+          <input placeholder="Ejemplo: Informe mensual de ejecución" disabled>
+        </label>
+        <label>Descripción
+          <textarea rows="3" placeholder="Explique qué demuestra el soporte" disabled></textarea>
+        </label>
+        <label>Archivo físico digitalizado
+          <input type="file" disabled>
+        </label>
+        <div class="preview-separator"><span>o</span></div>
+        <label>Enlace externo
+          <input type="url" placeholder="https://..." disabled>
+        </label>
+        <label>Observaciones
+          <textarea rows="2" placeholder="Información adicional para la evaluación" disabled></textarea>
+        </label>
+      </form>
+    </section>
+  </div>
+
+  <section class="submission-step">
+    <span>3</span>
+    <div>
+      <strong>Enviar a revisión de la jefatura</strong>
+      <p>
+        ALMA exigirá al menos un avance y una evidencia. Después del envío, el
+        profesional no podrá alterar la entrega hasta que sea aprobada o devuelta.
+      </p>
+    </div>
+    <button class="button button--primary" type="button" disabled>Enviar a revisión</button>
+  </section>
+{% endblock %}

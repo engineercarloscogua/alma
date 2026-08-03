@@ -64,6 +64,11 @@ urlpatterns = [
         views.plan_item_history,
         name="plan_item_history",
     ),
+    path(
+        "planeacion/plan/actividades/<uuid:pk>/vista-entrega/",
+        views.plan_item_submission_preview,
+        name="plan_item_submission_preview",
+    ),
     path("seguimiento/<uuid:pk>/", views.execution_detail, name="execution_detail"),
     path(
         "seguimiento/<uuid:pk>/avance/",

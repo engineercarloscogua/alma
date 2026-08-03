@@ -138,7 +138,22 @@ def test_dashboard_is_scoped_to_the_responsible_actor(client, phase3_data):
     response = client.get(reverse("planning:dashboard"))
 
     assert response.status_code == 200
-    assert phase3_data["activity"].code in response.content.decode()
+    worker_content = response.content.decode()
+    assert phase3_data["activity"].code in worker_content
+    assert "Personal · Rol evaluado" in worker_content
+    assert "Mis actividades y entregas" in worker_content
+    assert "Mi actividad" in worker_content
+    assert "Persona evaluada" not in worker_content
+    assert "Gestionar planeación" not in worker_content
+
+    client.force_login(phase3_data["head"])
+    head_response = client.get(reverse("planning:dashboard"))
+    head_content = head_response.content.decode()
+    assert head_response.status_code == 200
+    assert "Jefatura · Rol evaluador" in head_content
+    assert "Panel de evaluación y control" in head_content
+    assert "Persona evaluada" in head_content
+    assert "Gestionar planeación" in head_content
 
     client.force_login(phase3_data["outsider"])
     response = client.get(reverse("planning:dashboard"))

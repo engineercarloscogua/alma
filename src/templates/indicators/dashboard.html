@@ -46,7 +46,7 @@
         <div><span>Operativos</span><b>{{ operational_count }}</b></div>
         <div><span>Diagnósticos</span><b>{{ diagnostic_count }}</b></div>
       </div>
-      {% if is_head %}
+      {% if can_calculate %}
         <form method="post" action="{% url 'indicators:calculate_cycle' cycle.pk %}">
           {% csrf_token %}
           <button class="button button--primary" type="submit">Calcular nueva versión</button>
@@ -69,10 +69,10 @@
 
     <section class="catalog-heading">
       <div>
-        <p class="eyebrow">Catálogo vigente</p>
+        <p class="eyebrow">Catálogo de la vigencia</p>
         <h2>Fichas y mediciones</h2>
       </div>
-      <p>Solo las mediciones aprobadas alimentan el resultado general.</p>
+      <p>Las fichas en preparación se pueden revisar, pero solo las vigentes y aprobadas alimentan resultados.</p>
     </section>
 
     <div class="table-shell">
@@ -108,14 +108,16 @@
               <td>
                 {% if row.measurement %}
                   <span class="badge badge--{{ row.measurement.status|lower }}">{{ row.measurement.get_status_display }}</span>
+                {% elif row.version.status == "DRAFT" %}
+                  <span class="badge badge--submitted">Ficha en preparación</span>
                 {% else %}
-                  <span class="badge">Pendiente</span>
+                  <span class="badge">Sin medición</span>
                 {% endif %}
               </td>
               <td><a class="text-link" href="{% url 'indicators:detail' row.version.pk %}">Abrir ficha</a></td>
             </tr>
           {% empty %}
-            <tr><td colspan="6" class="empty">No hay indicadores vigentes disponibles para esta cuenta.</td></tr>
+            <tr><td colspan="6" class="empty">No hay indicadores disponibles para esta cuenta y vigencia.</td></tr>
           {% endfor %}
         </tbody>
       </table>

@@ -259,6 +259,8 @@ test-results/
 *.bak
 *.tmp
 .runserver.*
+.codex/
+.codebase-memory/
 .DS_Store
 Thumbs.db
 

@@ -1,0 +1,49 @@
+# ALMA: el grafo debe contener codigo y configuracion publica, nunca datos reales.
+/.codex/
+/.codebase-memory/
+/.venv/
+/.pytest_cache/
+/.ruff_cache/
+
+# Secretos y configuracion privada.
+.env
+.env.*
+!.env.example
+/.secrets/
+/secrets/
+credentials*.json
+*_credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Bases, datos importados, evidencias y archivos generados.
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-journal
+/media/
+/uploads/
+/evidence/
+/evidencias/
+/private_data/
+/data/private/
+/data/raw/
+/imports/
+/exports/
+/backups/
+/staticfiles/
+/test-results/
+*.log
+
+# Fuentes institucionales privadas y documentos binarios.
+/docs/CONTEXTO_DESARROLLO.md
+/docs/Propuesta_Arquitectura_ALMA_Gestion_Talento_Humano.docx
+/docs/private/
+/docs/internal/
+*.docx
+*.xlsx
+*.xls
+*.pdf

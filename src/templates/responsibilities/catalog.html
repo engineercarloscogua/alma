@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Responsabilidades {{ selected_year }} · ALMA{% endblock %}
+
+{% block content %}
+  <section class="page-heading responsibility-heading">
+    <div>
+      <p class="eyebrow">Matriz institucional · vigencia {{ selected_year|default:"sin datos" }}</p>
+      <h1>Responsabilidades y cobertura</h1>
+      {% if personal_view %}
+        <p>
+          Esta vista contiene únicamente las actividades donde usted participa:
+          como responsable, apoyo o instancia que aprueba y responde.
+        </p>
+      {% else %}
+        <p>
+          Cada registro conserva sus responsables RACI, fuentes, requisitos,
+          controles y evidencias; los textos coincidentes se presentan para revisión.
+        </p>
+      {% endif %}
+    </div>
+    {% if can_manage %}
+      <a class="button button--quiet" href="{% url 'planning:cycle_list' %}">Planeación anual</a>
+    {% endif %}
+  </section>
+
+  <section class="summary-grid responsibility-summary">
+    <article><span>Actividades</span><strong>{{ summary.activities }}</strong></article>
+    <article><span>Actores vinculados</span><strong>{{ summary.actors }}</strong></article>
+    <article><span>Requisitos formales</span><strong>{{ summary.requirements }}</strong></article>
+    <article><span>Relaciones de cobertura</span><strong>{{ summary.references }}</strong></article>
+  </section>
+
+  {% if latest_import %}
+    <section class="import-status">
+      <div>
+        <span class="badge badge--approved">Importación validada</span>
+        <strong>{{ latest_import.source_name }}</strong>
+        <small>
+          {{ latest_import.created_at|date:"d/m/Y H:i" }} ·
+          SHA-256 {{ latest_import.source_sha256|slice:":12" }}… ·
+          {{ latest_import.counters.warnings }} advertencias conocidas ·
+          {{ latest_import.counters.errors }} errores
+        </small>
+      </div>
+      <p>Los registros están en preparación y no representan resultados medidos.</p>
+    </section>
+  {% endif %}
+
+  {% if duplicate_group_count %}
+    <section class="duplicate-review">
+      <div>
+        <span class="duplicate-review__mark" aria-hidden="true">≋</span>
+        <div>
+          <strong>{{ duplicate_group_count }} grupos con texto repetido</strong>
+          <p>
+            Abarcan {{ duplicate_row_count }} registros. Pueden ser obligaciones
+            iguales de personas distintas; se marcan para revisión y no se
+            fusionan automáticamente.
+          </p>
+        </div>
+      </div>
+      {% if showing_repeated %}
+        <a class="button button--quiet" href="{% url 'responsibilities:catalog' %}?anio={{ selected_year }}">Ver todas</a>
+      {% else %}
+        <a class="button button--quiet" href="{% url 'responsibilities:catalog' %}?anio={{ selected_year }}&repetidas=1">Revisar repetidas</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <form method="get" class="responsibility-filter">
+    {% if showing_repeated %}<input type="hidden" name="repetidas" value="1">{% endif %}
+    <label>Buscar
+      <input name="q" value="{{ query }}" placeholder="Código, actividad, persona o fuente">
+    </label>
+    <label>Vigencia
+      <select name="anio">
+        {% for year in years %}
+          <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Actor
+      <select name="responsable">
+        <option value="">Todos</option>
+        {% for actor in actors %}
+          <option value="{{ actor.pk }}" {% if selected_actor == actor.pk|stringformat:"s" %}selected{% endif %}>{{ actor.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Rol RACI
+      <select name="rol">
+        <option value="">Todos</option>
+        {% for value, label in role_choices %}
+          <option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ value }} · {{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Macroproceso
+      <select name="macroproceso">
+        <option value="">Todos</option>
+        {% for macroprocess in macroprocesses %}
+          <option value="{{ macroprocess.pk }}" {% if selected_macroprocess == macroprocess.pk|stringformat:"s" %}selected{% endif %}>{{ macroprocess.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Clasificación
+      <select name="clasificacion">
+        <option value="">Todas</option>
+        {% for value, label in classification_choices %}
+          <option value="{{ value }}" {% if selected_classification == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button button--primary" type="submit">Aplicar filtros</button>
+    <a class="button button--quiet" href="{% url 'responsibilities:catalog' %}">Limpiar</a>
+  </form>
+
+  <div class="table-shell responsibility-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Actividad</th>
+          <th>Responsable (R)</th>
+          <th>Aprueba / responde (A)</th>
+          <th>Frecuencia</th>
+          <th>Apunta a</th>
+          <th>Cobertura</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for activity in page %}
+          <tr>
+            <td>
+              <a class="text-link" href="{% url 'responsibilities:activity_detail' activity.pk %}">{{ activity.code }}</a>
+              {% if personal_view %}
+                {% for assignment in activity.viewer_assignments %}
+                  <span class="badge badge--approved">Mi participación: {{ assignment.role }} · {{ assignment.get_role_display }}</span>
+                {% endfor %}
+              {% endif %}
+              {% if activity.duplicate_count %}
+                <span class="badge badge--submitted">{{ activity.duplicate_count }} textos iguales</span>
+              {% endif %}
+              <small>{{ activity.description|truncatechars:150 }}</small>
+              <small>{{ activity.macroprocess.name }}</small>
+            </td>
+            <td>
+              {% for assignment in activity.responsible_assignments %}
+                <strong class="table-block">{{ assignment.actor.name }}</strong>
+                <small>{{ assignment.actor.get_relationship_display }}</small>
+              {% empty %}
+                <span class="badge badge--warning">Pendiente</span>
+              {% endfor %}
+            </td>
+            <td>
+              {% for assignment in activity.accountable_assignments %}
+                <span class="table-block">{{ assignment.actor.name }}</span>
+              {% empty %}
+                <span>Sin actor A</span>
+              {% endfor %}
+            </td>
+            <td>{{ activity.frequency|default:"Por definir" }}</td>
+            <td>
+              <div class="target-badges">
+                {% for target in activity.coverage_targets %}
+                  <span class="target-badge target-badge--{{ target.css }}">{{ target.label }}</span>
+                {% empty %}
+                  <span class="badge badge--warning">Clasificación pendiente</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td>
+              <strong>{{ activity.reference_count }}</strong>
+              {% if activity.reference_count == 1 %}relación{% else %}relaciones{% endif %}
+              {% if activity.origin_requirement %}<small>{{ activity.origin_requirement.code }}</small>{% endif %}
+            </td>
+            <td>
+              <span class="badge">{{ activity.get_lifecycle_status_display }}</span>
+              <small>{{ activity.get_information_classification_display }}</small>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty">No hay actividades que coincidan con los filtros.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Paginación">
+      {% if page.has_previous %}
+        <a href="?q={{ query|urlencode }}&anio={{ selected_year }}&responsable={{ selected_actor }}&rol={{ selected_role }}&macroproceso={{ selected_macroprocess }}&clasificacion={{ selected_classification }}&repetidas={% if showing_repeated %}1{% endif %}&page={{ page.previous_page_number }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?q={{ query|urlencode }}&anio={{ selected_year }}&responsable={{ selected_actor }}&rol={{ selected_role }}&macroproceso={{ selected_macroprocess }}&clasificacion={{ selected_classification }}&repetidas={% if showing_repeated %}1{% endif %}&page={{ page.next_page_number }}">Siguiente</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

@@ -38,3 +38,14 @@ Convenciones:
   `America/Bogota`.
 - Cambios de alcance se registran primero en el backlog del documento de
   contexto y luego se asignan a una fase.
+
+Inteligencia estructural local:
+
+- Cuando `codebase-memory-mcp` esté disponible, consultar primero el proyecto
+  indexado y usar el grafo para localizar símbolos, rutas, dependencias e
+  impacto antes de abrir archivos de forma masiva.
+- El índice se limita a la raíz de ALMA. Nunca modificar `.cbmignore` para
+  incorporar secretos, bases locales, evidencias, datos personales o
+  documentación institucional privada sin autorización expresa.
+- Si el grafo no existe o quedó desactualizado tras cambios materiales,
+  ejecutar una indexación controlada antes del análisis estructural.

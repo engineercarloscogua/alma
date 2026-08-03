@@ -17,6 +17,26 @@
     </div>
   </section>
 
+  <section class="role-workspace role-workspace--{% if can_decide %}evaluator{% else %}evaluated{% endif %}">
+    <div class="role-workspace__mark" aria-hidden="true">{% if can_decide %}E{% else %}R{% endif %}</div>
+    <div>
+      <strong>
+        {% if can_decide %}
+          Usted actúa como evaluador de esta entrega
+        {% else %}
+          Esta es una entrega sujeta a evaluación de la jefatura
+        {% endif %}
+      </strong>
+      <p>
+        {% if can_decide %}
+          Revise el avance, la suficiencia de las evidencias y la trazabilidad antes de decidir.
+        {% else %}
+          Registre información verificable y atienda cualquier devolución antes de reenviar.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
   {% if can_edit %}
     <div class="action-bar">
       <a class="button button--primary" href="{% url 'planning:progress_create' execution.pk %}">Registrar avance</a>
